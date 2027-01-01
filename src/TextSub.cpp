@@ -8,7 +8,11 @@
 #include <wxSVGXML/svgxmlhelpr.h>
 #include <wx/sstream.h>
 
+#include <wx/ffile.h>
+#include <wx/strconv.h>
+#include <set>
 #include <fontconfig/fontconfig.h>
+#include <fontconfig/fcfreetype.h>
 #define FONTS_CONF wxFindDataFile(wxT("fonts.conf"))
 
 FontMap TextSub::s_fonts;
@@ -36,15 +40,104 @@ TextSub::TextSub(wxString filename) {
 	m_aspectRatio = arAUTO;
 }
 
+// Fonts to take, if the selected one doesn't have all characters of the subtitles.
+// Only the first font of a .ttc file can be used, so this list differs from the one in FontUtils.cpp.
+static const char* const SUBTITLE_FONTS[] = {
+#if defined(__WXMSW__)
+	"Yu Gothic", "Meiryo", "MS Gothic", // Japanese
+	"Microsoft YaHei", "Microsoft JhengHei", // Chinese
+	"Malgun Gothic" // Korean
+#elif defined(__WXMAC__)
+	"Hiragino Sans", "Hiragino Kaku Gothic ProN", // Japanese
+	"Hiragino Sans GB", // Chinese
+	"Apple SD Gothic Neo", // Korean
+	"Arial Unicode MS"
+#else
+	"Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", "IPAGothic", // Japanese
+	"Noto Sans CJK SC", "WenQuanYi Zen Hei", // Chinese
+	"Noto Sans CJK KR", "NanumGothic" // Korean
+#endif
+};
+
+/** Returns file of the given font or an empty string, if the font is not installed */
+static wxString FindFontFile(const wxString& family, const wxString& style) {
+	FontMap& fontMap = TextSub::GetFontMap();
+	FontMap::const_iterator familyIt = fontMap.find(family);
+	if (familyIt == fontMap.end() || familyIt->second.empty())
+		return wxT("");
+	const map<wxString, wxString>& fonts = familyIt->second;
+	// W3 and W6 are the regular and the bold style of Hiragino fonts
+	bool bold = style.Lower().Contains(wxT("bold"));
+	const wxString styles[] = { style, bold ? wxT("Bold") : wxT("Regular"), bold ? wxT("W6") : wxT("W3"),
+			wxT("Regular"), wxT("Normal"), wxT("Standard"), wxT("W3") };
+	for (const wxString& s : styles) {
+		map<wxString, wxString>::const_iterator it = fonts.find(s);
+		if (it != fonts.end())
+			return it->second;
+	}
+	return fonts.begin()->second;
+}
+
+/** Returns the not ASCII characters of the subtitle file */
+static set<wxUint32> ReadSubtitleChars(const wxString& filename, const wxString& characterSet) {
+	set<wxUint32> chars;
+	if (!wxFileExists(filename))
+		return chars;
+	wxFFile file(filename, wxT("rb"));
+	wxFileOffset length = file.IsOpened() ? file.Length() : 0;
+	if (length <= 0)
+		return chars;
+	wxMemoryBuffer buf(length);
+	size_t count = file.Read(buf.GetData(), length);
+	wxString text((const char*) buf.GetData(), wxCSConv(characterSet), count);
+	for (wxString::const_iterator it = text.begin(); it != text.end(); ++it) {
+		wxUint32 c = (*it).GetValue();
+		// without spaces, byte order mark and surrogates
+		if (c > 0xA0 && c != 0x3000 && c != 0xFEFF && (c < 0xD800 || c > 0xDFFF))
+			chars.insert(c);
+	}
+	return chars;
+}
+
+/** Returns the number of characters, that the font file doesn't have */
+static size_t CountMissingChars(const wxString& fontFile, const set<wxUint32>& chars) {
+	int count = 0;
+	FcPattern* pattern = fontFile.length() > 0
+			? FcFreeTypeQuery((const FcChar8*) (const char*) fontFile.utf8_str(), 0, NULL, &count) : NULL;
+	if (pattern == NULL)
+		return chars.size();
+	size_t missing = chars.size();
+	FcCharSet* charSet;
+	if (FcPatternGetCharSet(pattern, FC_CHARSET, 0, &charSet) == FcResultMatch) {
+		for (wxUint32 c : chars)
+			if (FcCharSetHasChar(charSet, c))
+				missing--;
+	}
+	FcPatternDestroy(pattern);
+	return missing;
+}
+
+/**
+ * Returns file of the selected font or, if it doesn't have all characters of
+ * the subtitles (spumux doesn't take them from other fonts), of a font that has them.
+ */
 wxString TextSub::GetFontFile() {
-	map<wxString, wxString>& fonts = GetFontMap()[m_fontFamily];
-	if (fonts.find(m_fontStyle) != fonts.end())
-		return fonts[m_fontStyle];
-	if (fonts.find(wxT("Normal")) != fonts.end())
-		return fonts[wxT("Normal")];
-	if (fonts.find(wxT("Standard")) != fonts.end())
-		return fonts[wxT("Standard")];
-	return fonts.begin() != fonts.end() ? fonts.begin()->second : wxT("");
+	wxString result = FindFontFile(m_fontFamily, m_fontStyle);
+	set<wxUint32> chars = ReadSubtitleChars(m_filename, m_characterSet);
+	if (chars.empty())
+		return result;
+	size_t minMissing = CountMissingChars(result, chars);
+	for (size_t i = 0; i < WXSIZEOF(SUBTITLE_FONTS) && minMissing > 0; i++) {
+		wxString fontFile = FindFontFile(SUBTITLE_FONTS[i], m_fontStyle);
+		if (fontFile.length() == 0)
+			continue;
+		size_t missing = CountMissingChars(fontFile, chars);
+		if (missing < minMissing) {
+			minMissing = missing;
+			result = fontFile;
+		}
+	}
+	return result;
 }
 
 wxString ToString(const wxColour& colour, DVDFileType type) {
@@ -65,8 +158,9 @@ wxSvgXmlNode* TextSub::GetXML(DVDFileType type) {
 	
 	// font
 	if (type == DVDAUTHOR_XML) {
-		if (GetFontFile().length() > 0)
-			textsubNode->AddProperty(wxT("font"), GetFontFile());
+		wxString fontFile = GetFontFile();
+		if (fontFile.length() > 0)
+			textsubNode->AddProperty(wxT("font"), fontFile);
 	} else {
 		if (m_fontFamily != defaults->m_fontFamily)
 			textsubNode->AddProperty(wxT("fontFamily"), m_fontFamily);

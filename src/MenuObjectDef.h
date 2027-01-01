@@ -141,6 +141,7 @@ protected:
 	MenuObjectSize m_minWidth;
 	MenuObjectSize m_minHeight;
 	
+	void FixFontFamily(wxSVGElement* elem);
 	wxString ReadNodeContent(wxSvgXmlNode* node);
 	void InitSize(wxSvgXmlNode* node, MenuObjectSize& width, MenuObjectSize& height);
 	wxSVGVideoElement* GetVideoElement(const wxString& name);

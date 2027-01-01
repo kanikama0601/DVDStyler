@@ -131,6 +131,15 @@ bool MenuObject::Init(wxString fileName, int x, int y, wxString param) {
 	if (m_initParameter.length() && param.length())
 		SetParam(m_initParameter, param);
 	
+	// the project may come from a system with other fonts
+	for (MenuObjectParam* p : m_params) {
+		for (const wxString& elemId : p->element) {
+			wxSVGElement* elem = GetElementById(elemId);
+			if (elem)
+				FixFontFamily(elem);
+		}
+	}
+	
 	m_textOffset.SetValueAsString(XmlReadValue(root, wxT("text-offset")));
 
 	// load default size

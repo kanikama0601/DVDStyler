@@ -1,5 +1,5 @@
 bin_PROGRAMS = dvdstyler
-dvdstyler_SOURCES = Config.cpp Languages.cpp Utils.cpp SysUtils.cpp Cache.cpp\
+dvdstyler_SOURCES = Config.cpp Languages.cpp Utils.cpp FontUtils.cpp SysUtils.cpp Cache.cpp\
  mediaenc.cpp mediaenc_ffmpeg.cpp mediatrc_ffmpeg.cpp mediactrl_ffmpeg.cpp Palette3D.cpp\
  DVDAction.cpp TextSub.cpp Stream.cpp Cell.cpp Vob.cpp Pgc.cpp SubStream.cpp Titleset.cpp DVD.cpp dvdvml.cpp dvdvmy.cpp\
  MenuObject.cpp MenuPalettes.cpp Menu.cpp Slideshow.cpp MPEG.cpp About.cpp AnimationDlg.cpp\

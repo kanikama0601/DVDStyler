@@ -40,7 +40,7 @@
                   <circle cx="15" cy="50%" r="5" id="circle" style="fill:none;"/>
                   <use x="2" y="2" id="shadow" xlink:href="#text" style="fill:#404040;fill-opacity:1;filter:url(#shadowFilter);visibility:visible;"/>
                   <g id="gText" style="fill:#ff0000;fill-opacity:1;">
-                    <text x="30" y="50%" id="text" xml:space="preserve" style="dominant-baseline:middle;font-family:MS Shell Dlg 2;font-size:26;font-style:normal;font-weight:normal;text-anchor:;">Play All</text>
+                    <text x="30" y="50%" id="text" xml:space="preserve" style="dominant-baseline:middle;font-family:Tahoma;font-size:26;font-style:normal;font-weight:normal;text-anchor:;">Play All</text>
                   </g>
                 </svg>
                 <svg id="s_button02">
@@ -52,7 +52,7 @@
                   <circle cx="15" cy="50%" r="5" id="circle" style="fill:none;"/>
                   <use x="2" y="2" id="shadow" xlink:href="#text" style="fill:#404040;fill-opacity:1;filter:url(#shadowFilter);"/>
                   <g id="gText" style="fill:#ff0000;fill-opacity:1;">
-                    <text x="30" y="50%" id="text" xml:space="preserve" style="dominant-baseline:middle;font-family:MS Shell Dlg 2;font-size:26;font-style:normal;font-weight:normal;text-anchor:;">Select Title</text>
+                    <text x="30" y="50%" id="text" xml:space="preserve" style="dominant-baseline:middle;font-family:Tahoma;font-size:26;font-style:normal;font-weight:normal;text-anchor:;">Select Title</text>
                   </g>
                 </svg>
               </defs>
