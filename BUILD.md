@@ -6,11 +6,15 @@ This document is an index for platform-specific guides and in-progress platform 
 ## GitHub Actions (Windows and macOS)
 
 On the **Actions** tab, choose **Build Windows and macOS** and press **Run workflow**.
-The finished files are under **Artifacts** on the page of the run:
+When all builds and their tests have passed, they are published under **Releases**,
+tagged `<version>-build<run number>`:
 
-- `windows-x64`: portable Windows zip
-- `macos-x86_64`: `.dmg` for Intel Macs
-- `macos-arm64`: `.dmg` for Apple Silicon Macs
+- `DVDStyler-<version>-win64.zip`: portable Windows zip
+- `DVDStyler-<version>-macos-x86_64.dmg`: for Intel Macs
+- `DVDStyler-<version>-macos-arm64.dmg`: for Apple Silicon Macs
+
+Run on another branch than `master`, it only builds: the files are then under
+**Artifacts** on the page of the run.
 
 The macOS app is not notarized by Apple, so macOS blocks it the first time it is opened.
 Allow it under *System Settings > Privacy & Security > Open Anyway*.
