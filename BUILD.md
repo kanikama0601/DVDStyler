@@ -6,12 +6,14 @@ This document is an index for platform-specific guides and in-progress platform 
 ## GitHub Actions (Windows and macOS)
 
 On the **Actions** tab, choose **Build Windows and macOS** and press **Run workflow**.
-When all builds and their tests have passed, they are published under **Releases**,
-tagged `<version>-build<run number>`:
+When all builds and their tests have passed, they are published under **Releases**:
 
 - `DVDStyler-<version>-win64.zip`: portable Windows zip
 - `DVDStyler-<version>-macos-x86_64.dmg`: for Intel Macs
 - `DVDStyler-<version>-macos-arm64.dmg`: for Apple Silicon Macs
+
+The version goes up by itself with each release: 3.3b7, 3.3b8, 3.3b9 and so on.
+To start another series, such as 3.4, change the version in `configure.ac`.
 
 Run on another branch than `master`, it only builds: the files are then under
 **Artifacts** on the page of the run.

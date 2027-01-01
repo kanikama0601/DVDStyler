@@ -1,8 +1,9 @@
 # Builds the Windows and macOS versions together and releases them.
 # Start it with "Run workflow" on the Actions tab. When all builds and their
-# tests have passed, a GitHub Release with the files is created, tagged
-# <version>-build<run number>. Runs on other branches than the default one
-# only build: their files are under "Artifacts" on the page of the run.
+# tests have passed, a GitHub Release with the files is created, tagged with
+# the version. The version goes up by itself with each release: see
+# next-version.sh. Runs on other branches than the default one only build:
+# their files are under "Artifacts" on the page of the run.
 # (Tags starting with "v" belong to release.yml.)
 name: Build Windows and macOS
 
@@ -12,18 +13,45 @@ on:
 permissions:
   contents: read
 
+# One at a time, or two runs could take the same version.
+concurrency:
+  group: windows-macos-${{ github.ref }}
+
 jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the next version
+        id: next
+        if: github.ref_name == github.event.repository.default_branch
+        run: |
+          tags=$(git ls-remote --tags --refs origin)
+          version=$(sed 's|.*refs/tags/||' <<< "$tags" | .github/scripts/next-version.sh)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version" >> "$GITHUB_STEP_SUMMARY"
+
   windows:
     name: Windows
+    needs: version
     uses: ./.github/workflows/windows.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
 
   macos:
     name: macOS
+    needs: version
     uses: ./.github/workflows/macos.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
 
   release:
     name: Create GitHub Release
-    needs: [windows, macos]
+    needs: [version, windows, macos]
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
@@ -40,34 +68,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           ls -l dist
           for f in win64.zip macos-x86_64.dmg macos-arm64.dmg; do
-            ls dist/DVDStyler-*-$f >/dev/null || { echo "::error::missing release file $f"; exit 1; }
+            ls "dist/DVDStyler-$VERSION-$f" >/dev/null || { echo "::error::missing release file $f"; exit 1; }
           done
           (cd dist && sha256sum -c -- *.sha256)
-          version=$(basename dist/DVDStyler-*-win64.zip -win64.zip)
-          version=${version#DVDStyler-}
-          tag=$version-build$GITHUB_RUN_NUMBER
           # Alpha/beta/rc versions (e.g. 3.3b7) are marked as pre-releases.
           pre=""
-          if printf '%s' "$version" | grep -Eq '[0-9](a|b|rc)[0-9]'; then pre="--prerelease"; fi
+          if printf '%s' "$VERSION" | grep -Eq '[0-9](a|b|rc)[0-9]'; then pre="--prerelease"; fi
           cat > notes.md <<NOTES
           **Downloads**
-          - \`DVDStyler-$version-win64.zip\`: portable Windows x64 build (Windows 10 or newer). Unzip anywhere (not under
+          - \`DVDStyler-$VERSION-win64.zip\`: portable Windows x64 build (Windows 10 or newer). Unzip anywhere (not under
             \`C:\\Program Files\`) and run \`bin\\DVDStyler.exe\`.
-          - \`DVDStyler-$version-macos-arm64.dmg\`: for Macs with Apple Silicon (M1 or newer), macOS 11 or newer.
-          - \`DVDStyler-$version-macos-x86_64.dmg\`: for Macs with an Intel processor, macOS 11 or newer.
+          - \`DVDStyler-$VERSION-macos-arm64.dmg\`: for Macs with Apple Silicon (M1 or newer), macOS 11 or newer.
+          - \`DVDStyler-$VERSION-macos-x86_64.dmg\`: for Macs with an Intel processor, macOS 11 or newer.
 
           The macOS app is not notarized by Apple, so macOS blocks it the first time it is opened.
           Allow it under *System Settings > Privacy & Security > Open Anyway*.
 
           Built from $GITHUB_SHA.
           NOTES
-          if gh release view "$tag" >/dev/null 2>&1; then
+          if gh release view "$VERSION" >/dev/null 2>&1; then
             # This run was started again: replace its files
-            gh release upload "$tag" dist/* --clobber
+            gh release upload "$VERSION" dist/* --clobber
           else
-            gh release create "$tag" dist/* --target "$GITHUB_SHA" \
-              --title "DVDStyler $version (build $GITHUB_RUN_NUMBER)" --notes-file notes.md $pre
+            gh release create "$VERSION" dist/* --target "$GITHUB_SHA" \
+              --title "DVDStyler $VERSION" --notes-file notes.md $pre
           fi

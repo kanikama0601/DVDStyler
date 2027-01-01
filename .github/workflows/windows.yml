@@ -13,6 +13,11 @@ on:
     paths-ignore: ['**.md', 'docs/**', 'locale/**']
   workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        description: Version to build, instead of the one in configure.ac
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -47,6 +52,12 @@ jobs:
             wxwidgets3.4-msw:p wxsvg-wx3.4:p ffmpeg:p libexif:p fontconfig:p
             libjpeg-turbo:p libpng:p libxml2:p freetype:p fribidi:p libiconv:p
             libdvdread:p innoextract:p
+
+      - name: Set the version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: .github/scripts/set-version.sh "$VERSION"
 
       - name: Cache dvdauthor, wxSVG and upstream tools
         uses: actions/cache@v4

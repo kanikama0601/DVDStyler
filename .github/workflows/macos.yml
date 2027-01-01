@@ -8,6 +8,11 @@ name: macOS build
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        description: Version to build, instead of the one in configure.ac
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -27,6 +32,12 @@ jobs:
             runner: macos-15
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set the version
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: .github/scripts/set-version.sh "$VERSION"
 
       - name: Install build tools
         env:
