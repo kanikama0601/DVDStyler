@@ -1002,6 +1002,8 @@ bool Menu::PutXML(wxSvgXmlNode* node) {
 						SetBackground(bgDir + fn.GetFullName());
 					else if (wxFileExists(BACKGROUNDS_DIR + fn.GetFullName()))
 						SetBackground(BACKGROUNDS_DIR + fn.GetFullName());
+					else if (wxFileExists(BACKGROUNDS_DIR + wxT("deprecated") + wxFILE_SEP_PATH + fn.GetFullName()))
+						SetBackground(BACKGROUNDS_DIR + wxT("deprecated") + wxFILE_SEP_PATH + fn.GetFullName());
 					else
 						SetBackground(m_dvd->GetPath() + fn.GetFullPath());
 				}

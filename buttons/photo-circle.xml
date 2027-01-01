@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Round photo</title>
+	<svg width="8" height="8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<defs>
+			<clipPath id="cp">
+				<circle cx="50%" cy="50%" r="44%"/>
+			</clipPath>
+		</defs>
+		<circle id="empty" cx="50%" cy="50%" r="44%" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="5%" y="5%" width="90%" height="90%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<circle id="frame" cx="50%" cy="50%" r="44%" style="fill:none;stroke:#ffffff;stroke-width:5"/>
+		<g id="highlight" style="fill:none;stroke:none">
+			<circle id="ring" cx="50%" cy="50%" r="44%" style="stroke-width:5"/>
+		</g>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Image</title>
+			<name>href</name>
+			<type>image</type>
+			<element>image</element>
+			<attribute>xlink:href</attribute>
+		</parameter>
+		<parameter>
+			<title>Border colour</title>
+			<name>stroke</name>
+			<type>colour</type>
+			<element>frame</element>
+			<attribute>stroke</attribute>
+		</parameter>
+		<parameter>
+			<title>Border width</title>
+			<name>stroke-width</name>
+			<type>integer</type>
+			<element>frame,ring</element>
+			<attribute>stroke-width</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ff9f1c</highlighted>
+				<selected>#ff5a5f</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<init-parameter>href</init-parameter>
+	<default-size>
+		<width>124</width>
+		<height>124</height>
+	</default-size>
+	<min-size>
+		<width>16</width>
+		<height>16</height>
+	</min-size>
+</button>

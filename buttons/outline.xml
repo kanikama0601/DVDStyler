@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Outline</title>
+	<svg width="8" height="8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<rect id="body" x="2%" y="9%" width="96%" height="80%" rx="17" style="fill:none;stroke:#ffffff;stroke-width:2"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:18" text-anchor="middle" dominant-baseline="middle">button</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="9%" width="96%" height="80%" rx="17" style="stroke-width:4"/>
+		</g>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Label</title>
+			<name>text</name>
+			<type>text</type>
+			<element>text</element>
+		</parameter>
+		<parameter>
+			<title>Text colour</title>
+			<name>text_fill</name>
+			<type>colour</type>
+			<element>gText</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Border colour</title>
+			<name>stroke</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>stroke</attribute>
+		</parameter>
+		<parameter>
+			<title>Corner round</title>
+			<name>rx</name>
+			<type>integer</type>
+			<element>body,ring</element>
+			<attribute>rx</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ff9f1c</highlighted>
+				<selected>#ff5a5f</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<init-parameter>text</init-parameter>
+	<default-size>
+		<width>140|text+52</width>
+		<height>42|text+20</height>
+	</default-size>
+	<min-size>
+		<width>24|text+24</width>
+		<height>20|text+8</height>
+	</min-size>
+</button>

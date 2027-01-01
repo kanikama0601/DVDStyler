@@ -3595,3 +3595,147 @@ msgstr ""
 #: transitions/wipeTopToBottom.xml:4
 msgid "Wipe top to bottom"
 msgstr ""
+
+#: design/make_buttons.py
+msgid "Back arrow"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Bar colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Button colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Candy"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Capsule"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Card"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Dot"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Double line"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Down"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Film colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Film strip"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Glass"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Heart"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Icon colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Left colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Music"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Outline"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Paper colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Photo"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Photo print"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Photo with caption"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Photo with title bar"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Plain text"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Play"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Pop"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Pop photo"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Right colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Round photo"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Rounded"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Shadow colour"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Side bar"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Star"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Sticker"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Subtitles"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Underline"
+msgstr ""
+
+#: design/make_buttons.py
+msgid "Up"
+msgstr ""

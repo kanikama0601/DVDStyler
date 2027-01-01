@@ -36,7 +36,8 @@ SettingsDlg::SettingsDlg(wxWindow* parent, Cache* cache): wxPropDlg(parent), m_c
 		m_directorySelectButton(NULL), encoderCtrl(NULL), modeCtrl(NULL), hqCtrl(NULL), xhqCtrl(NULL) {
 	Create(true);
 	SetTitle(_("Settings"));
-	SetSize(600, -1);
+	// at least the width that fits all controls, 600 cuts them off in most languages
+	SetSize(wxMax(600, GetSize().GetWidth()), -1);
 	Center();
 }
 
@@ -146,9 +147,10 @@ void SettingsDlg::CreatePropPanel(wxSizer* sizer) {
 		labels.Add(tmpArray[i].BeforeLast('|'));
 		wxString button = tmpArray[i].AfterLast('|');
 		m_buttons.Add(button);
-		if (button == s_config.GetDefButton(def))
-			sel = m_buttons.GetCount() - 1;
 	}
+	sel = m_buttons.Index(s_config.GetDefButton(def));
+	if (sel == wxNOT_FOUND) // the button isn't available any more
+		sel = wxMax(m_buttons.Index(DEF_BUTTON), 0);
 	wxSizer* dbtSizer = AddChoiceProp(interfaceGrid, _("Default button:"), labels[sel], labels, 0, false);
 	wxControl* defButtonChoice = GetLastControl();
 	if (postCommandChoice->GetBestSize().GetWidth() < defButtonChoice->GetBestSize().GetWidth())

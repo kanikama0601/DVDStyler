@@ -3550,6 +3550,150 @@ msgstr "ワイプ 右から左"
 msgid "Wipe top to bottom"
 msgstr "ワイプ 上から下"
 
+#: design/make_buttons.py
+msgid "Back arrow"
+msgstr "戻る矢印"
+
+#: design/make_buttons.py
+msgid "Bar colour"
+msgstr "帯の色"
+
+#: design/make_buttons.py
+msgid "Button colour"
+msgstr "ボタンの色"
+
+#: design/make_buttons.py
+msgid "Candy"
+msgstr "キャンディ"
+
+#: design/make_buttons.py
+msgid "Capsule"
+msgstr "カプセル"
+
+#: design/make_buttons.py
+msgid "Card"
+msgstr "カード"
+
+#: design/make_buttons.py
+msgid "Dot"
+msgstr "ドット"
+
+#: design/make_buttons.py
+msgid "Double line"
+msgstr "二重線"
+
+#: design/make_buttons.py
+msgid "Down"
+msgstr "下"
+
+#: design/make_buttons.py
+msgid "Film colour"
+msgstr "フィルムの色"
+
+#: design/make_buttons.py
+msgid "Film strip"
+msgstr "フィルム"
+
+#: design/make_buttons.py
+msgid "Glass"
+msgstr "ガラス"
+
+#: design/make_buttons.py
+msgid "Heart"
+msgstr "ハート"
+
+#: design/make_buttons.py
+msgid "Icon colour"
+msgstr "アイコンの色"
+
+#: design/make_buttons.py
+msgid "Left colour"
+msgstr "左の色"
+
+#: design/make_buttons.py
+msgid "Music"
+msgstr "音楽"
+
+#: design/make_buttons.py
+msgid "Outline"
+msgstr "アウトライン"
+
+#: design/make_buttons.py
+msgid "Paper colour"
+msgstr "用紙の色"
+
+#: design/make_buttons.py
+msgid "Photo"
+msgstr "写真"
+
+#: design/make_buttons.py
+msgid "Photo print"
+msgstr "プリント写真"
+
+#: design/make_buttons.py
+msgid "Photo with caption"
+msgstr "写真と説明文"
+
+#: design/make_buttons.py
+msgid "Photo with title bar"
+msgstr "写真とタイトル帯"
+
+#: design/make_buttons.py
+msgid "Plain text"
+msgstr "文字だけ"
+
+#: design/make_buttons.py
+msgid "Play"
+msgstr "再生"
+
+#: design/make_buttons.py
+msgid "Pop"
+msgstr "ポップ"
+
+#: design/make_buttons.py
+msgid "Pop photo"
+msgstr "ポップな写真"
+
+#: design/make_buttons.py
+msgid "Right colour"
+msgstr "右の色"
+
+#: design/make_buttons.py
+msgid "Round photo"
+msgstr "丸い写真"
+
+#: design/make_buttons.py
+msgid "Rounded"
+msgstr "角丸"
+
+#: design/make_buttons.py
+msgid "Shadow colour"
+msgstr "影の色"
+
+#: design/make_buttons.py
+msgid "Side bar"
+msgstr "サイドバー"
+
+#: design/make_buttons.py
+msgid "Star"
+msgstr "星"
+
+#: design/make_buttons.py
+msgid "Sticker"
+msgstr "ステッカー"
+
+#: design/make_buttons.py
+msgid "Subtitles"
+msgstr "字幕"
+
+#: design/make_buttons.py
+msgid "Underline"
+msgstr "下線"
+
+#: design/make_buttons.py
+msgid "Up"
+msgstr "上"
+
 #~ msgid "T"
 #~ msgstr "T"
 

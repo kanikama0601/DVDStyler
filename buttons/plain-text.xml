@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button previewHighlighted="true">
+	<title>Plain text</title>
+	<svg width="8" height="8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:18" text-anchor="middle" dominant-baseline="middle">button</text>
+		</g>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Label</title>
+			<name>text</name>
+			<type>text</type>
+			<element>text</element>
+		</parameter>
+		<parameter>
+			<title>Text colour</title>
+			<name>text_fill</name>
+			<type>colour</type>
+			<element>gText</element>
+			<attribute>fill</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ff9f1c</highlighted>
+				<selected>#ff5a5f</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<init-parameter>text</init-parameter>
+	<default-size>
+		<width>60|text+12</width>
+		<height>32|text+10</height>
+	</default-size>
+	<min-size>
+		<width>12|text+6</width>
+		<height>12|text+4</height>
+	</min-size>
+</button>

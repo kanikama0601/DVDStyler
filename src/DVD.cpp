@@ -497,11 +497,8 @@ bool DVD::Open(wxString fname, wxProgressDialog* progressDlg) {
 	if (m_templateFile == fname) {
 		titleMenuTemplate = findTitleSelectionMenu(this);
 	} else if (m_templateFile.length()) {
-		wxLogNull log;
-		DVD* dvd = new DVD();
-		if (dvd->Open(m_templateFile))
-			titleMenuTemplate = findTitleSelectionMenu(this);
-		delete dvd;
+		// don't depend on the template file, it may be not available any more
+		titleMenuTemplate = findTitleSelectionMenu(this);
 	}
 
 	return true;
@@ -723,10 +720,17 @@ void DVD::RenderThumbnail(wxString fname) {
 	Vob* vob = GetVob(tsi, true, 0, 0);
 	if (vob == NULL || vob->GetMenu() == NULL)
 		return;
+	// the placeholder would be shown as is
+	for (unsigned int i = 0; i < vob->GetMenu()->GetObjectsCount(); i++) {
+		MenuObject* obj = vob->GetMenu()->GetObject(i);
+		MenuObjectParam* param = obj->GetInitParam();
+		if (param && param->type == wxT("text") && obj->GetParam(param->name) == wxT("$DiscTitle"))
+			obj->SetParam(param->name, wxT("DVD"));
+	}
 	Vob* vob2 = GetVob(tsi, true, 1, 0);
 	if (vob2) {
-		wxImage img1 = vob->GetMenu()->GetImage(102, 54);
-		wxImage img2 = vob2->GetMenu()->GetImage(102, 54);
+		wxImage img1 = vob->GetMenu()->GetImage(160, 90);
+		wxImage img2 = vob2->GetMenu()->GetImage(160, 90);
 		wxBitmap bmp(img1.GetWidth()*2 + 1, img1.GetHeight());
 		wxMemoryDC dc;
 		dc.SelectObject(bmp);
@@ -736,7 +740,7 @@ void DVD::RenderThumbnail(wxString fname) {
 		dc.DrawBitmap(wxBitmap(img2), img1.GetWidth() + 1, 0);
 		bmp.SaveFile(fname, wxBITMAP_TYPE_PNG);
 	} else
-		vob->GetMenu()->GetImage(72, 54).SaveFile(fname);
+		vob->GetMenu()->GetImage(160, 90).SaveFile(fname);
 }
 
 wxString DVD::GetPath(bool withSep) {

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Play</title>
+	<svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<circle id="body" cx="32" cy="32" r="27" style="fill:#2563eb;stroke:none"/>
+		<path id="icon" d="M25,19 L47,32 L25,45 z" style="fill:#ffffff;stroke:#ffffff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+		<circle id="highlight" cx="32" cy="32" r="27" style="fill:none;stroke:none;stroke-width:6"/>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Button colour</title>
+			<name>fill</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Icon colour</title>
+			<name>icon_stroke</name>
+			<type>colour</type>
+			<element>icon</element>
+			<attribute>stroke</attribute>
+		</parameter>
+		<parameter>
+			<title>Icon colour</title>
+			<name>icon_fill</name>
+			<type>colour</type>
+			<element>icon</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ff9f1c</highlighted>
+				<selected>#ff5a5f</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<default-size>
+		<width>48</width>
+		<height>48</height>
+	</default-size>
+	<min-size>
+		<width>8</width>
+		<height>8</height>
+	</min-size>
+</button>

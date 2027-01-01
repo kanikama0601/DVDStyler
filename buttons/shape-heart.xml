@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Heart</title>
+	<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<path id="body" d="M32,56 C-2,34 8,8 23,8 C28,8 31,12 32,15 C33,12 36,8 41,8 C56,8 66,34 32,56 z" style="fill:#ff4d7e;stroke:#ff4d7e;stroke-width:4;stroke-linejoin:round"/>
+		<path id="icon" d="M26,21 L44,32 L26,43 z" style="fill:#ffffff;stroke:#ffffff;stroke-width:3;stroke-linejoin:round"/>
+		<path id="highlight" d="M32,56 C-2,34 8,8 23,8 C28,8 31,12 32,15 C33,12 36,8 41,8 C56,8 66,34 32,56 z" style="fill:none;stroke:none;stroke-width:5;stroke-linejoin:round"/>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Button colour</title>
+			<name>fill</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Icon colour</title>
+			<name>icon_fill</name>
+			<type>colour</type>
+			<element>icon</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ffffff</highlighted>
+				<selected>#2563eb</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<default-size>
+		<width>64</width>
+		<height>64</height>
+	</default-size>
+	<min-size>
+		<width>8</width>
+		<height>8</height>
+	</min-size>
+</button>
