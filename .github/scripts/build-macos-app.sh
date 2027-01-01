@@ -39,6 +39,12 @@ VERSION=$(sed -n 's/^AC_INIT(\[DVDStyler\],\[\([^]]*\)\].*/\1/p' configure.ac)
 NAME=DVDStyler-$VERSION-macos-$ARCH
 APP=$WORK/dmg/DVDStyler.app
 
+# The cc and make in /usr/bin make the compiler search /usr/local, where
+# Homebrew is on Intel Macs. The tools they stand for do not.
+SDKROOT=$(xcrun --show-sdk-path)
+PATH=$(dirname "$(xcrun -f clang)"):$(dirname "$(xcrun -f make)"):$PATH
+export SDKROOT CC=clang CXX=clang++ OBJC=clang OBJCXX=clang++
+unset CPATH LIBRARY_PATH
 export PATH=$DEPS_PREFIX/bin:$PATH
 # Only our own libraries: LIBDIR (unlike PATH) replaces the default search
 # path, so Homebrew or MacPorts libraries are never picked up.
@@ -188,6 +194,8 @@ CFG
   unpack cdrtools c7e4f732fb299e9b5d836629dadf5512aa5e6a5624ff438ceb1d056f4dcb07c2 \
     https://downloads.sourceforge.net/project/cdrtools/alpha/cdrtools-3.02a09.tar.gz
   rm -f lib*/*_p.mk # profiled libraries
+  # Nor should this search Homebrew's folder
+  sed -i '' -e 's|-L/usr/local/lib||' -e 's|/usr/local/include||' DEFAULTS/Defaults.{darwin,mac-os10}
   # Its makefiles are not safe to run in parallel.
   # Its old C needs some of clang's errors turned off, in configure too.
   local flags="-O2 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-function-pointer-types"
