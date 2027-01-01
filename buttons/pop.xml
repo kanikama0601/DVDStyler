@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Pop</title>
+	<svg width="8" height="8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<rect id="shadow" x="4%" y="18%" width="94%" height="76%" rx="11" style="fill:#1d1d3b;stroke:#1d1d3b;stroke-width:3"/>
+		<rect id="body" x="2%" y="8%" width="94%" height="74%" rx="11" style="fill:#ffd23f;stroke:#1d1d3b;stroke-width:3"/>
+		<g id="gText" style="fill:#1d1d3b;stroke:none">
+			<text id="text" x="49%" y="46%" style="font-family:sans-serif;font-weight:bold;font-size:18" text-anchor="middle" dominant-baseline="middle">button</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="8%" width="94%" height="74%" rx="11" style="stroke-width:5"/>
+		</g>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Label</title>
+			<name>text</name>
+			<type>text</type>
+			<element>text</element>
+		</parameter>
+		<parameter>
+			<title>Text colour</title>
+			<name>text_fill</name>
+			<type>colour</type>
+			<element>gText</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Button colour</title>
+			<name>fill</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Border colour</title>
+			<name>stroke</name>
+			<type>colour</type>
+			<element>body,shadow</element>
+			<attribute>stroke</attribute>
+		</parameter>
+		<parameter>
+			<title>Shadow colour</title>
+			<name>shadow_fill</name>
+			<type>colour</type>
+			<element>shadow</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Corner round</title>
+			<name>rx</name>
+			<type>integer</type>
+			<element>body,ring,shadow</element>
+			<attribute>rx</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ff3d81</highlighted>
+				<selected>#ffffff</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<init-parameter>text</init-parameter>
+	<default-size>
+		<width>140|text+52</width>
+		<height>46|text+24</height>
+	</default-size>
+	<min-size>
+		<width>24|text+24</width>
+		<height>20|text+8</height>
+	</min-size>
+</button>

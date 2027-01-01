@@ -153,13 +153,19 @@ public:
 			x = (int) (x/m_menuEditor->GetScaleX());
 			y = (int) (y/m_menuEditor->GetScaleY());
 			if (isMenu)
-				m_menuEditor->AddButton(BUTTONS_DIR + s_config.GetDefTextButton(), x, y, pgci, tsi, isMenu, chapter);
+				m_menuEditor->AddButton(GetButtonFile(s_config.GetDefTextButton(), DEF_TEXT_BUTTON), x, y, pgci, tsi, isMenu, chapter);
 			else
-				m_menuEditor->AddButton(BUTTONS_DIR + s_config.GetDefButton(), x, y, pgci, tsi, isMenu, chapter);
+				m_menuEditor->AddButton(GetButtonFile(s_config.GetDefButton(), DEF_BUTTON), x, y, pgci, tsi, isMenu, chapter);
 		}
 	}
 
 private:
+	/** Returns path of the button, the settings may name a button that isn't available any more */
+	static wxString GetButtonFile(const wxString& name, const wxString& defName) {
+		wxString dir = BUTTONS_DIR;
+		return dir + (wxFileExists(dir + name) ? name : defName);
+	}
+
 	MenuEditor *m_menuEditor;
 	wxFileDataObject* m_fileDataObject;
 	wxCustomDataObject* m_actionDataObject;
@@ -414,6 +420,11 @@ bool MenuEditor::SetBackground(wxString fname) {
 
 	if (m_menu->GetBackground() != fname) {
 		m_menu->SetBackground(fname);
+		// crop an image that has another aspect ratio than the menu instead of stretching it
+		if (!m_menu->HasVideoBackground() && m_menu->GetBackgroundAlign() <= wxSVG_PRESERVEASPECTRATIO_NONE) {
+			m_menu->SetBackgroundAlign(wxSVG_PRESERVEASPECTRATIO_XMIDYMID);
+			m_menu->SetBackgroundMeetOrSlice(wxSVG_MEETORSLICE_SLICE);
+		}
 		Update();
 	}
 

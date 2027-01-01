@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_templates.py -->
+<dvdstyler format="4" videoFormat="2" audioFormat="3" aspectRatio="1">
+<vmgm>
+<menus>
+<video aspect="4:3"/>
+<pgc entry="title">
+<vob pause="inf">
+<menu aspectRatio="1" rememberLastButton="-1">
+<svg width="720" height="540">
+<rect width="720" height="540" id="backgroundColour" style="fill:#000000"/>
+<image width="720" height="540" id="background" xlink:href="19_sports.jpg" preserveAspectRatio="xMidYMid slice"/>
+<defs id="defs">
+<svg id="s_obj01">
+<defs>
+	<filter id="shadowFilter">
+		<feGaussianBlur stdDeviation="3"/>
+	</filter>
+</defs>
+<rect id="background" x="0" y="0" width="100%" height="100%" style="fill:none"/>
+<use id="shadow" xlink:href="#text" x="2" y="2" style="fill:#7a1a00;visibility:visible;filter:url(#shadowFilter)"/>
+<g id="main" style="fill:#ffffff;stroke:none">
+	<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-size:46;font-weight:bold" text-anchor="middle" dominant-baseline="middle">$DiscTitle</text>
+</g>
+</svg>
+<svg id="s_button01">
+		<defs>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2"/>
+			</filter>
+		</defs>
+		<rect id="shadow" x="2.6%" y="14%" width="96%" height="80%" rx="9" style="fill:#000000;fill-opacity:0.28;stroke:none;filter:url(#blur)"/>
+		<rect id="body" x="2%" y="9%" width="96%" height="80%" rx="9" style="fill:#1b1f3b;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:20" text-anchor="middle" dominant-baseline="middle">Play all</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="9%" width="96%" height="80%" rx="9" style="stroke-width:4"/>
+		</g>
+</svg>
+<svg id="s_button02">
+		<defs>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2"/>
+			</filter>
+		</defs>
+		<rect id="shadow" x="2.6%" y="14%" width="96%" height="80%" rx="9" style="fill:#000000;fill-opacity:0.28;stroke:none;filter:url(#blur)"/>
+		<rect id="body" x="2%" y="9%" width="96%" height="80%" rx="9" style="fill:#1b1f3b;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:20" text-anchor="middle" dominant-baseline="middle">Select title</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="9%" width="96%" height="80%" rx="9" style="stroke-width:4"/>
+		</g>
+</svg>
+</defs>
+<g id="objects">
+<use x="40" y="146" width="640" height="66" id="obj01" xlink:href="#s_obj01"/>
+</g>
+<g id="buttons">
+<use x="224" y="286" width="272" height="50" id="button01" xlink:href="#s_button01"/>
+<use x="224" y="352" width="272" height="50" id="button02" xlink:href="#s_button02"/>
+</g>
+</svg>
+<object id="obj01">
+	<filename>text-v2.xml</filename>
+</object>
+<button id="button01">
+	<action tsi="0" pgci="1" playAll="true"/>
+	<filename>solid.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button02">
+	<action pgci="2"/>
+	<filename>solid.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+</menu>
+</vob>
+</pgc>
+<pgc>
+<vob pause="inf">
+<menu aspectRatio="1" rememberLastButton="-1">
+<svg width="720" height="540">
+<rect width="720" height="540" id="backgroundColour" style="fill:#000000"/>
+<image width="720" height="540" id="background" xlink:href="19_sports.jpg" preserveAspectRatio="xMidYMid slice"/>
+<defs id="defs">
+<svg id="s_obj01">
+<defs>
+	<filter id="shadowFilter">
+		<feGaussianBlur stdDeviation="3"/>
+	</filter>
+</defs>
+<rect id="background" x="0" y="0" width="100%" height="100%" style="fill:none"/>
+<use id="shadow" xlink:href="#text" x="2" y="2" style="fill:#7a1a00;visibility:visible;filter:url(#shadowFilter)"/>
+<g id="main" style="fill:#ffffff;stroke:none">
+	<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-size:26;font-weight:bold" text-anchor="middle" dominant-baseline="middle">Select title</text>
+</g>
+</svg>
+<svg id="s_button01">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">01</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button02">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">02</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button03">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">03</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button04">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">04</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button05">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">05</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button06">
+		<defs>
+			<clipPath id="cp">
+				<rect id="clip" x="3%" y="4%" width="94%" height="91%" rx="6"/>
+			</clipPath>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2.5"/>
+			</filter>
+		</defs>
+		<rect id="empty" x="3%" y="4%" width="94%" height="91%" rx="6" style="fill:#8893a5;fill-opacity:0.55;stroke:none"/>
+		<image id="image" x="3%" y="4%" width="94%" height="91%" preserveAspectRatio="xMidYMid slice" style="clip-path:url(#cp)"/>
+		<rect id="bar" x="3%" y="70%" width="94%" height="25%" rx="6" style="fill:#1b1f3b;fill-opacity:0.78;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="83%" style="font-family:sans-serif;font-weight:bold;font-size:17" text-anchor="middle" dominant-baseline="middle">06</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="3%" y="4%" width="94%" height="91%" rx="6" style="stroke-width:5"/>
+		</g>
+</svg>
+<svg id="s_button07">
+		<defs>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2"/>
+			</filter>
+		</defs>
+		<rect id="shadow" x="2.6%" y="14%" width="96%" height="80%" rx="9" style="fill:#000000;fill-opacity:0.28;stroke:none;filter:url(#blur)"/>
+		<rect id="body" x="2%" y="9%" width="96%" height="80%" rx="9" style="fill:#1b1f3b;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:15" text-anchor="middle" dominant-baseline="middle">Back</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="9%" width="96%" height="80%" rx="9" style="stroke-width:4"/>
+		</g>
+</svg>
+<svg id="s_button08" viewBox="0 0 64 64">
+		<circle id="body" cx="32" cy="32" r="27" style="fill:#1b1f3b;stroke:none"/>
+		<path id="icon" d="M37,19 L24,32 L37,45" style="fill:none;stroke:#ffffff;stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round"/>
+		<circle id="highlight" cx="32" cy="32" r="27" style="fill:none;stroke:none;stroke-width:6"/>
+</svg>
+<svg id="s_button09" viewBox="0 0 64 64">
+		<circle id="body" cx="32" cy="32" r="27" style="fill:#1b1f3b;stroke:none"/>
+		<path id="icon" d="M27,19 L40,32 L27,45" style="fill:none;stroke:#ffffff;stroke-width:5.5;stroke-linejoin:round;stroke-linecap:round"/>
+		<circle id="highlight" cx="32" cy="32" r="27" style="fill:none;stroke:none;stroke-width:6"/>
+</svg>
+<svg id="s_button10">
+		<defs>
+			<filter id="blur">
+				<feGaussianBlur stdDeviation="2"/>
+			</filter>
+		</defs>
+		<rect id="shadow" x="2.6%" y="14%" width="96%" height="80%" rx="9" style="fill:#000000;fill-opacity:0.28;stroke:none;filter:url(#blur)"/>
+		<rect id="body" x="2%" y="9%" width="96%" height="80%" rx="9" style="fill:#1b1f3b;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="50%" style="font-family:sans-serif;font-weight:bold;font-size:15" text-anchor="middle" dominant-baseline="middle">Play all</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="9%" width="96%" height="80%" rx="9" style="stroke-width:4"/>
+		</g>
+</svg>
+</defs>
+<g id="objects">
+<use x="110" y="26" width="500" height="36" id="obj01" xlink:href="#s_obj01"/>
+</g>
+<g id="buttons">
+<use x="48" y="80" width="196" height="184" id="button01" xlink:href="#s_button01"/>
+<use x="262" y="80" width="196" height="184" id="button02" xlink:href="#s_button02"/>
+<use x="476" y="80" width="196" height="184" id="button03" xlink:href="#s_button03"/>
+<use x="48" y="272" width="196" height="184" id="button04" xlink:href="#s_button04"/>
+<use x="262" y="272" width="196" height="184" id="button05" xlink:href="#s_button05"/>
+<use x="476" y="272" width="196" height="184" id="button06" xlink:href="#s_button06"/>
+<use x="48" y="468" width="150" height="42" id="button07" xlink:href="#s_button07"/>
+<use x="312" y="468" width="42" height="42" id="button08" xlink:href="#s_button08"/>
+<use x="366" y="468" width="42" height="42" id="button09" xlink:href="#s_button09"/>
+<use x="522" y="468" width="150" height="42" id="button10" xlink:href="#s_button10"/>
+</g>
+</svg>
+<object id="obj01">
+	<filename>text-v2.xml</filename>
+</object>
+<button id="button01">
+	<action tsi="0" pgci="1"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button02">
+	<action tsi="0" pgci="3"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button03">
+	<action tsi="0" pgci="5"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button04">
+	<action tsi="0" pgci="7"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button05">
+	<action tsi="0" pgci="9"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button06">
+	<action tsi="0" pgci="11"/>
+	<filename>photo-title.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button07">
+	<action pgci="0"/>
+	<filename>solid.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button08">
+	<action pgci="200"/>
+	<filename>icon-previous.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button09">
+	<action pgci="4"/>
+	<filename>icon-next.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+<button id="button10">
+	<action tsi="0" pgci="1" playAll="true"/>
+	<filename>solid.xml</filename>
+	<parameter name="highlight" normal="none" highlighted="#ffe600" selected="#ffffff"/>
+</button>
+</menu>
+</vob>
+</pgc>
+</menus>
+</vmgm>
+</dvdstyler>

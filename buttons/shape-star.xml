@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Star</title>
+	<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<path id="body" d="M32,5 L40.2,22.7 L59.6,25 L45.3,38.3 L49,57.5 L32,48 L15,57.5 L18.7,38.3 L4.4,25 L23.8,22.7 z" style="fill:#ffc400;stroke:#ffc400;stroke-width:4;stroke-linejoin:round"/>
+		<path id="icon" d="M26,21 L44,32 L26,43 z" style="fill:#7a4b00;stroke:#7a4b00;stroke-width:3;stroke-linejoin:round"/>
+		<path id="highlight" d="M32,5 L40.2,22.7 L59.6,25 L45.3,38.3 L49,57.5 L32,48 L15,57.5 L18.7,38.3 L4.4,25 L23.8,22.7 z" style="fill:none;stroke:none;stroke-width:5;stroke-linejoin:round"/>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Button colour</title>
+			<name>fill</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Icon colour</title>
+			<name>icon_fill</name>
+			<type>colour</type>
+			<element>icon</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#ffffff</highlighted>
+				<selected>#2563eb</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<default-size>
+		<width>64</width>
+		<height>64</height>
+	</default-size>
+	<min-size>
+		<width>8</width>
+		<height>8</height>
+	</min-size>
+</button>

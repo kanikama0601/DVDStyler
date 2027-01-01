@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- written by design/make_buttons.py -->
+<button>
+	<title>Candy</title>
+	<svg width="8" height="8" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+		<rect id="shadow" x="2%" y="18%" width="96%" height="76%" rx="18" style="fill:#c9346a;stroke:none"/>
+		<rect id="body" x="2%" y="7%" width="96%" height="76%" rx="18" style="fill:#ff6b9d;stroke:none"/>
+		<rect id="gloss" x="7%" y="14%" width="86%" height="18%" rx="4" style="fill:#ffffff;fill-opacity:0.35;stroke:none"/>
+		<g id="gText" style="fill:#ffffff;stroke:none">
+			<text id="text" x="50%" y="47%" style="font-family:sans-serif;font-weight:bold;font-size:18" text-anchor="middle" dominant-baseline="middle">button</text>
+		</g>
+		<g id="highlight" style="fill:none;stroke:none">
+			<rect id="ring" x="2%" y="7%" width="96%" height="87%" rx="18" style="stroke-width:4"/>
+		</g>
+	</svg>
+	<parameters>
+		<parameter>
+			<title>Label</title>
+			<name>text</name>
+			<type>text</type>
+			<element>text</element>
+		</parameter>
+		<parameter>
+			<title>Text colour</title>
+			<name>text_fill</name>
+			<type>colour</type>
+			<element>gText</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Button colour</title>
+			<name>fill</name>
+			<type>colour</type>
+			<element>body</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Shadow colour</title>
+			<name>shadow_fill</name>
+			<type>colour</type>
+			<element>shadow</element>
+			<attribute>fill</attribute>
+		</parameter>
+		<parameter>
+			<title>Selection colour</title>
+			<name>highlight</name>
+			<type>colour</type>
+			<element>highlight</element>
+			<attribute>stroke</attribute>
+			<changeable/>
+			<default-value>
+				<highlighted>#fff200</highlighted>
+				<selected>#ffffff</selected>
+			</default-value>
+		</parameter>
+	</parameters>
+	<init-parameter>text</init-parameter>
+	<default-size>
+		<width>140|text+56</width>
+		<height>46|text+24</height>
+	</default-size>
+	<min-size>
+		<width>24|text+24</width>
+		<height>20|text+8</height>
+	</min-size>
+</button>

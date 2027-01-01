@@ -900,6 +900,16 @@ void TitlesetManager::AddTitleset() {
 	AddMenu();
 }
 
+/** Numbers the caption (01, 02...) of a title or chapter button, other captions are left alone */
+static void UpdateButtonNumber(MenuObject* obj, int number) {
+	MenuObjectParam* param = obj->GetParamByName(wxT("text"));
+	if (!param || param->type != wxT("text"))
+		return;
+	wxString text = obj->GetParam(param->name);
+	if (text.length() == 2 && wxIsdigit(text[0]) && wxIsdigit(text[1]))
+		obj->SetParam(param->name, wxString::Format(wxT("%02d"), number));
+}
+
 bool TitlesetManager::DuplicateMenu(int tsi, int pgci, int targetTsi) {
 	Vob* vob = m_dvd->GetVob(tsi, true, pgci, 0);
 	if (!vob || !vob->GetMenu())
@@ -917,6 +927,7 @@ bool TitlesetManager::DuplicateMenu(int tsi, int pgci, int targetTsi) {
 		if (obj->IsButton() && !obj->GetAction().IsCustom()) {
 			if (obj->GetAction().GetTsi() == targetTsi && !obj->GetAction().IsMenu() && !obj->GetAction().IsPlayAll()) {
 				obj->GetAction().SetPgci(actionPgci);
+				UpdateButtonNumber(obj, actionPgci + 1);
 				menu->UpdateButtonImageFor(targetTsi, actionPgci, m_dvd);
 				actionPgci++;
 			} else if (obj->GetAction().GetTsi() == -2 && obj->GetAction().IsMenu()) {
@@ -985,6 +996,7 @@ bool TitlesetManager::CreateChapterMenu(int targetTsi, int chapterCount) {
 					action.SetPgci(0);
 					action.SetChapter(chapter);
 					chapter++;
+					UpdateButtonNumber(obj, chapter);
 				} else if (action.IsMenu() && action.GetTsi() == -2) {
 					if (action.GetPgci() == 0) {
 						action.SetTsi(-1); // home button -> vmgm menu 1
@@ -996,9 +1008,17 @@ bool TitlesetManager::CreateChapterMenu(int targetTsi, int chapterCount) {
 				}
 			}
 			MenuObjectParam* initParam = obj->GetInitParam();
-			if (initParam && (initParam->type == wxT("text") || initParam->type == wxT("string"))
-					&& obj->GetParam(initParam->name) == wxT("Back")) {
-				obj->SetParam(initParam->name, _("Back"));
+			if (initParam && (initParam->type == wxT("text") || initParam->type == wxT("string"))) {
+				wxString value = obj->GetParam(initParam->name);
+				if (value == wxT("Back"))
+					value = _("Back");
+				else if (value == wxT("Play all"))
+					value = _("Play all");
+				else if (!obj->IsButton() && (value == wxT("Select title") || value == _("Select title")))
+					value = _("Select chapter");
+				else
+					continue;
+				obj->SetParam(initParam->name, value);
 				obj->UpdateSize();
 			}
 		}

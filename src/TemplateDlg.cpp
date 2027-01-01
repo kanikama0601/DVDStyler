@@ -47,7 +47,7 @@ TemplateDlg::TemplateDlg(wxWindow* parent, AspectRatio aspectRatio) {
 	wxBoxSizer* mainSizer;
 
 	Create(parent, wxID_ANY, _("Select template for DVD menus"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER, _T("wxID_ANY"));
-	SetClientSize(wxSize(696,430));
+	SetClientSize(wxSize(730,560));
 	mainSizer = new wxBoxSizer(wxVERTICAL);
 	boxSizerVertical = new wxBoxSizer(wxVERTICAL);
 	captionSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -94,9 +94,9 @@ TemplateDlg::TemplateDlg(wxWindow* parent, AspectRatio aspectRatio) {
 	//*)
     m_aspectRatio = aspectRatio;
     if (m_aspectRatio == ar16_9)
-    	SetSize(wxSize(890, -1));
+    	SetSize(wxSize(930, -1));
     m_thumbnails->SetCaption(_("Templates"));
-    m_thumbnails->SetThumbImageSize(m_aspectRatio == ar16_9 ? 205 : 145, 54);
+    m_thumbnails->SetThumbImageSize(m_aspectRatio == ar16_9 ? 321 : 241, 90);
     
     // load categories
 	wxString dir = wxFindFirstFile(TEMPLATES_DIR + wxT("*"), wxDIR);

@@ -135,7 +135,10 @@ void MenuPropDlg::CreateVobGroup(wxSizer* sizer, bool loop) {
 	// Keep aspect ratio
 	grid->AddSpacer(8);
 	wxSizer* cbSizer = new wxBoxSizer(wxHORIZONTAL);
-	CreateAspectCtrls(cbSizer, m_menu->GetBackgroundAlign(), m_menu->GetBackgroundMeetOrSlice());
+	if (m_menu->GetBackground().length() > 0)
+		CreateAspectCtrls(cbSizer, m_menu->GetBackgroundAlign(), m_menu->GetBackgroundMeetOrSlice());
+	else // crop by default, don't stretch
+		CreateAspectCtrls(cbSizer, wxSVG_PRESERVEASPECTRATIO_XMIDYMID, wxSVG_MEETORSLICE_SLICE);
 	grid->Add(cbSizer, 0, wxEXPAND|wxALL, 4);
 	// Colour
 	AddColourProp(grid, wxT(" "), m_menu->GetBackgroundColour());
