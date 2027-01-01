@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "MenuObjectDef.h"
+#include "FontUtils.h"
 #include <wxVillaLib/utils.h>
 #include <wxSVG/svg.h>
 #include <wxSVGXML/svgxmlhelpr.h>
@@ -440,6 +441,7 @@ void MenuObjectDef::SetParam(wxString name, wxString value, wxString attribute) 
 				elem->RemoveChild(child);
 				child = nextChild;
 			}
+			FixFontFamily(elem);
 			((wxSVGTextElement*) elem)->SetCanvasItem(NULL); // update element
 		}
 	}
@@ -463,6 +465,21 @@ double MenuObjectDef::GetParamDouble(wxString name) const {
 
 void MenuObjectDef::SetParamDouble(wxString name, double value) {
 	SetParam(name, wxString::Format(wxT("%g"), value));
+}
+
+/** Replaces the font of the text element, if it doesn't have the characters of the text */
+void MenuObjectDef::FixFontFamily(wxSVGElement* elem) {
+	if (elem->GetDtd() != wxSVG_TEXT_ELEMENT)
+		return;
+	wxString text;
+	for (wxSvgXmlNode* child = elem->GetChildren(); child != NULL; child = child->GetNextSibling()) {
+		if (child->GetType() == wxSVGXML_TEXT_NODE)
+			text += child->GetContent();
+	}
+	wxString family = elem->GetAttribute(wxT("font-family"));
+	wxString newFamily = GetFontFamilyForText(family, text);
+	if (newFamily != family)
+		elem->SetAttribute(wxT("font-family"), newFamily);
 }
 
 wxFont MenuObjectDef::GetParamFont(wxString name) const {
@@ -533,6 +550,7 @@ void MenuObjectDef::SetParamFont(wxString name, wxFont value) {
 		elem->SetAttribute(wxT("font-weight"), weightStr);
 	
 		elem->SetAttribute(wxT("font-family"), value.GetFaceName());
+		FixFontFamily(elem);
 		
 		if (value.GetUnderlined())
 			elem->SetAttribute("text-decoration", "underline");

@@ -157,6 +157,8 @@
 		<Unit filename="src/Titleset.h" />
 		<Unit filename="src/TitlesetManager.cpp" />
 		<Unit filename="src/TitlesetManager.h" />
+		<Unit filename="src/FontUtils.cpp" />
+		<Unit filename="src/FontUtils.h" />
 		<Unit filename="src/Utils.cpp" />
 		<Unit filename="src/Utils.h" />
 		<Unit filename="src/Version.h" />
