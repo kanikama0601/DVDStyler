@@ -36,7 +36,8 @@ SettingsDlg::SettingsDlg(wxWindow* parent, Cache* cache): wxPropDlg(parent), m_c
 		m_directorySelectButton(NULL), encoderCtrl(NULL), modeCtrl(NULL), hqCtrl(NULL), xhqCtrl(NULL) {
 	Create(true);
 	SetTitle(_("Settings"));
-	SetSize(600, -1);
+	// at least the width that fits all controls, 600 cuts them off in most languages
+	SetSize(wxMax(600, GetSize().GetWidth()), -1);
 	Center();
 }
 
