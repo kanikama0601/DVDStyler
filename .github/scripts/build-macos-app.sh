@@ -191,6 +191,8 @@ CFG
   # Its makefiles are not safe to run in parallel.
   # Its old C needs some of clang's errors turned off, in configure too.
   local flags="-O2 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-function-pointer-types"
+  # Walking the stack, to find the program's name, crashes on arm64.
+  flags+=" -DNO_SCANSTACK"
   # It knows macOS on x86_64, but is too old to have rules for arm64.
   ln -s i386-darwin-clang.rul RULES/arm64-darwin-clang.rul
   ln -s power-macintosh-darwin-cc.rul RULES/arm64-darwin-cc.rul
