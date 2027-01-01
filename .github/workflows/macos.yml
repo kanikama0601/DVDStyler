@@ -1,0 +1,91 @@
+# macOS build: a self-contained DVDStyler.app in a .dmg, for Intel and for
+# Apple Silicon Macs.
+# Runs from "Run workflow", and is called by windows-macos.yml.
+# Uploads DVDStyler-<version>-macos-<arch>.dmg as artifacts after a test that
+# authors a DVD and an ISO image with the app from the finished .dmg.
+name: macOS build
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-app:
+    name: macOS app (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+        run: |
+          # Install only what the runner image lacks: for Intel, Homebrew has
+          # to compile some of these from source.
+          for f in autoconf automake pkgconf ninja meson nasm gettext docbook-xsl xmlto; do
+            brew list --formula "$f" >/dev/null 2>&1 || brew install "$f"
+          done
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          # xmlto finds the docbook stylesheets through this catalog
+          echo "XML_CATALOG_FILES=$(brew --prefix)/etc/xml/catalog" >> "$GITHUB_ENV"
+
+      - name: Restore built dependencies
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/dvdstyler-deps
+          key: macos-deps-${{ matrix.arch }}-${{ hashFiles('.github/scripts/build-macos-app.sh') }}
+
+      - name: Build dependencies (FFmpeg, wxWidgets, wxSVG, dvdauthor, ...)
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: .github/scripts/build-macos-app.sh deps
+
+      # Saved here rather than at the end of the job, so that a failure in the
+      # steps below does not throw the dependencies away.
+      - name: Save built dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/dvdstyler-deps
+          key: ${{ steps.deps.outputs.cache-primary-key }}
+
+      - name: Build DVDStyler
+        run: .github/scripts/build-macos-app.sh build
+
+      - name: Assemble .app and .dmg
+        run: .github/scripts/build-macos-app.sh package
+
+      - name: Test DVD generation with the .dmg
+        run: .github/scripts/build-macos-app.sh test
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-logs-${{ matrix.arch }}
+          path: |
+            ~/dvdstyler-work/test/log.txt
+            ~/dvdstyler-work/test/screenshot.png
+            ~/dvdstyler-work/test/hang.txt
+            ~/dvdstyler-work/build/config.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error

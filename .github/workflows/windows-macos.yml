@@ -1,0 +1,19 @@
+# Builds the Windows and macOS versions together.
+# Start it with "Run workflow" on the Actions tab. The finished files are
+# under "Artifacts" on the page of the run; nothing is released.
+name: Build Windows and macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    uses: ./.github/workflows/windows.yml
+
+  macos:
+    name: macOS
+    uses: ./.github/workflows/macos.yml
