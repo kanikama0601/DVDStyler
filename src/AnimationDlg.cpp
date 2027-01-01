@@ -137,7 +137,7 @@ public:
 	bool DeleteRows(const size_t pos = 0, const size_t numRows = 1) override {
 		m_animations.erase(m_animations.begin() + pos);
 		if (GetView()) {
-			const wxGridTableMessage msg(this, wxGRIDTABLE_NOTIFY_ROWS_DELETED, pos, 1);
+			wxGridTableMessage msg(this, wxGRIDTABLE_NOTIFY_ROWS_DELETED, pos, 1);
 			GetView()->ProcessTableMessage(msg);
 		}
 		return true;

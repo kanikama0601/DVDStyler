@@ -22,8 +22,8 @@
 #   wxsvg needs all three)
 # Environment: DEPS_PREFIX (cacheable), WORK, OUT_DIR, JOBS,
 #   MACOSX_DEPLOYMENT_TARGET (oldest macOS the app runs on)
-# If you change versions or configure flags of the dependencies here, CI
-# rebuilds them: its cache key is a hash of this file.
+# CI rebuilds the dependencies when the part of this file up to "# End of
+# dependencies" changes: its cache key is a hash of that part.
 set -euo pipefail
 
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-11.0}
@@ -191,6 +191,9 @@ CFG
   # Its makefiles are not safe to run in parallel.
   # Its old C needs some of clang's errors turned off, in configure too.
   local flags="-O2 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-function-pointer-types"
+  # It knows macOS on x86_64, but is too old to have rules for arm64.
+  ln -s i386-darwin-clang.rul RULES/arm64-darwin-clang.rul
+  ln -s power-macintosh-darwin-cc.rul RULES/arm64-darwin-cc.rul
   CFLAGS=$flags make GMAKE_NOWARN=true CFLAGS="$flags"
   install -m755 mkisofs/OBJ/*/mkisofs "$DEPS_PREFIX/bin/"
 }
@@ -223,6 +226,8 @@ build_deps() {
     cd "$SRC_DIR"
   done
 }
+
+# End of dependencies
 
 build_dvdstyler() {
   step "DVDStyler $VERSION"
@@ -312,8 +317,10 @@ test_dmg() {
 XML
   # A home folder of its own, so the test neither sees nor changes the
   # settings of whoever runs it. LanguageCode skips the language dialog of the
-  # first start, CacheClearPrompt=1 the question at exit.
-  printf 'CacheClearPrompt=1\n[Interface]\nLanguageCode=en\n[Generate]\nUseMplex=1\nUseMplexForMenus=1\n' \
+  # first start, CacheClearPrompt=1 the question at exit,
+  # Preview/Do=0 the message that VLC is missing. Without the current Version
+  # DVDStyler drops settings as outdated.
+  printf 'Version=%s\n[Interface]\nLanguageCode=en\nCacheClearPrompt=1\n[Generate]\nUseMplexForMenus=1\n[Preview]\nDo=0\n' "$VERSION" \
     > "$T/home/Library/Preferences/DVDStyler Preferences"
   # A bare PATH, so nothing installed on this machine can stand in for a
   # program missing from the app.

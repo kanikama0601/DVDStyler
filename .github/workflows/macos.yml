@@ -36,19 +36,28 @@ jobs:
         run: |
           # Install only what the runner image lacks: for Intel, Homebrew has
           # to compile some of these from source.
-          for f in autoconf automake pkgconf ninja meson nasm gettext docbook-xsl xmlto; do
+          for f in autoconf automake pkgconf ninja nasm gettext docbook-xsl xmlto; do
             brew list --formula "$f" >/dev/null 2>&1 || brew install "$f"
           done
+          # Not from Homebrew, where it brings its own Python along
+          python3 -m venv "$RUNNER_TEMP/meson"
+          "$RUNNER_TEMP/meson/bin/pip" install --disable-pip-version-check meson==1.13.1
+          ln -s "$RUNNER_TEMP/meson/bin/meson" "$RUNNER_TEMP/meson/meson"
+          echo "$RUNNER_TEMP/meson" >> "$GITHUB_PATH"
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
           # xmlto finds the docbook stylesheets through this catalog
           echo "XML_CATALOG_FILES=$(brew --prefix)/etc/xml/catalog" >> "$GITHUB_ENV"
+
+      - name: Cache key of the dependencies
+        id: key
+        run: echo "hash=$(sed '/^# End of dependencies/q' .github/scripts/build-macos-app.sh | shasum -a 256 | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore built dependencies
         id: deps
         uses: actions/cache/restore@v4
         with:
           path: ~/dvdstyler-deps
-          key: macos-deps-${{ matrix.arch }}-${{ hashFiles('.github/scripts/build-macos-app.sh') }}
+          key: macos-deps-${{ matrix.arch }}-${{ steps.key.outputs.hash }}
 
       - name: Build dependencies (FFmpeg, wxWidgets, wxSVG, dvdauthor, ...)
         if: steps.deps.outputs.cache-hit != 'true'
