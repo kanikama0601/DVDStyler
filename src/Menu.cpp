@@ -31,6 +31,7 @@ Menu::Menu(DVD* dvd, int tsi, int pgci, VideoFormat videoFormat, AspectRatio asp
 	m_startTime = _T("00:00:00.00");
 	m_rememberLastButton = true;
 	m_rememberLastButtonRegister = -1;
+	m_titleKind = tkALL;
 	m_svg = CreateSVG(GetResolution().GetWidth(), GetResolution().GetHeight());
 	SetBackgroundColour(wxColour(0, 0, 0));
 }
@@ -743,6 +744,9 @@ MenuObject* Menu::GetButtonByJumpAction(int actionTsi, int actionPgci, bool acti
 /** Updates image in buttons with given jump action */
 bool Menu::UpdateButtonImageFor(int actionTsi, int actionPgci, DVD* dvd) {
 	Pgc* pgc = dvd->GetPgc(actionTsi == -2 ? m_tsi : actionTsi, false, actionPgci);
+	// the buttons still have to be assigned to other titles, see DVD::UpdateTitleKindMenus()
+	if (m_titleKind != tkALL && pgc && pgc->GetTitleKind() != m_titleKind)
+		return false;
 	int vobId = DVD::MakeId(actionTsi == -2 ? m_tsi : actionTsi, actionPgci, 0);
 	bool result = false;
 	for (unsigned int obji = 0; obji < m_objects.size(); obji++) {
@@ -892,6 +896,11 @@ wxSvgXmlNode* Menu::GetXML(DVDFileType type, wxSvgXmlNode* node) {
 			node->AddProperty(_T("endTime"), GetEndTime());
 		if (m_rememberLastButton)
 			node->AddProperty(wxT("rememberLastButton"), wxString::Format(wxT("%d"), m_rememberLastButtonRegister));
+		if (m_titleKind != tkALL) {
+			node->AddProperty(wxT("titleKind"), m_titleKind == tkSLIDESHOW ? wxT("slideshow") : wxT("movie"));
+			node->AddProperty(wxT("prevButton"), m_prevButton);
+			node->AddProperty(wxT("nextButton"), m_nextButton);
+		}
 		
 		// add svg
 		if (m_svg && m_svg->GetRoot()) {
@@ -974,6 +983,12 @@ bool Menu::PutXML(wxSvgXmlNode* node) {
 		m_rememberLastButton = node->GetPropVal(wxT("rememberLastButton"), &val) && val.ToLong(&lval);
 		if (m_rememberLastButton)
 			m_rememberLastButtonRegister = lval;
+		SetTitleKind(tkALL);
+		if (node->GetPropVal(wxT("titleKind"), &val) && (val == wxT("slideshow") || val == wxT("movie"))) {
+			m_titleKind = val == wxT("slideshow") ? tkSLIDESHOW : tkMOVIE;
+			node->GetPropVal(wxT("prevButton"), &m_prevButton);
+			node->GetPropVal(wxT("nextButton"), &m_nextButton);
+		}
 		
 		wxSvgXmlNode* svgNode = XmlFindNode(node, wxT("svg"));
 		if (svgNode) {

@@ -22,6 +22,7 @@
 const long TemplateDlg::ID_TEXTCTRL1 = wxNewId();
 const long TemplateDlg::ID_RADIOBUTTON1 = wxNewId();
 const long TemplateDlg::ID_RADIOBUTTON2 = wxNewId();
+const long TemplateDlg::ID_RADIOBUTTON3 = wxNewId();
 const long TemplateDlg::CATEGORY_LIST_BOX_ID = wxNewId();
 const long TemplateDlg::THUMBNAILS_ID = wxNewId();
 //*)
@@ -63,6 +64,8 @@ TemplateDlg::TemplateDlg(wxWindow* parent, AspectRatio aspectRatio) {
 	menuTypeSizer->Add(m_titleMenu, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 4);
 	m_chapterMenu = new wxRadioButton(this, ID_RADIOBUTTON2, _("Chapter selection"), wxDefaultPosition, wxDefaultSize, 0, wxDefaultValidator, _T("ID_RADIOBUTTON2"));
 	menuTypeSizer->Add(m_chapterMenu, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 4);
+	m_titleKindMenu = new wxRadioButton(this, ID_RADIOBUTTON3, _("Slideshows and movies"), wxDefaultPosition, wxDefaultSize, 0, wxDefaultValidator, _T("ID_RADIOBUTTON3"));
+	menuTypeSizer->Add(m_titleKindMenu, 1, wxALL|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 4);
 	boxSizerVertical->Add(menuTypeSizer, 0, wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 4);
 	mainSizer->Add(boxSizerVertical, 0, wxTOP|wxLEFT|wxRIGHT|wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 8);
 	templateSizer = new wxBoxSizer(wxHORIZONTAL);
@@ -150,6 +153,11 @@ wxString TemplateDlg::GetTitle() {
 /** Returns true if chapter menu need to be created */
 bool TemplateDlg::IsChapterMenu() {
 	return m_chapterMenu->GetValue();
+}
+
+/** Returns true if separate menus for slideshows and movies need to be created */
+bool TemplateDlg::IsTitleKindMenu() {
+	return m_titleKindMenu->GetValue();
 }
 
 void TemplateDlg::OnThumbDoubleClick(wxCommandEvent& event) {

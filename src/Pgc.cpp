@@ -54,6 +54,13 @@ Slideshow* Pgc::GetSlideshow() {
 	return NULL;
 }
 
+/** Returns the kind of title: slideshow or movie (tkALL if the title is empty) */
+TitleKind Pgc::GetTitleKind() {
+	if (GetVobs().size() == 0)
+		return tkALL;
+	return GetVobs()[0]->GetSlideshow() ? tkSLIDESHOW : tkMOVIE;
+}
+
 unsigned int Pgc::GetChapterCount(int lastVobi) {
 	if (lastVobi == -1)
 		lastVobi = (int) GetVobs().Count();

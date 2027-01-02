@@ -381,6 +381,234 @@ bool DVD::UpdateButtonImageFor(int actionTsi, int actionPgci) {
 }
 
 
+/** Target of buttons without title, such buttons are left out on the DVD */
+#define NO_TITLE 199
+/** Targets of the buttons to turn pages if there is no such page */
+#define NO_PREV_MENU 100
+#define NO_NEXT_MENU 101
+
+/** Returns true if the button jumps to a title */
+static bool IsTitleButton(MenuObject* obj) {
+	return obj->IsButton() && !obj->GetAction().IsCustom() && !obj->GetAction().IsMenu()
+			&& !obj->GetAction().IsPlayAll();
+}
+
+/** Returns text parameter that is used as the label of the object or NULL */
+static MenuObjectParam* GetLabelParam(MenuObject* obj) {
+	MenuObjectParam* param = obj->GetInitParam();
+	return param && (param->type == wxT("text") || param->type == wxT("string")) ? param : NULL;
+}
+
+static void SetObjectLabel(MenuObject* obj, const wxString& label) {
+	MenuObjectParam* param = GetLabelParam(obj);
+	if (param) {
+		obj->SetParam(param->name, label);
+		obj->UpdateSize();
+	}
+}
+
+/** Makes place for the third button of the main menu, which is a copy of the second one */
+static void ArrangeMainButtons(MenuObject* button1, MenuObject* button2, MenuObject* button3) {
+	int dx = button2->GetX() - button1->GetX();
+	int dy = button2->GetY() - button1->GetY();
+	if (abs(dy) >= abs(dx)) { // one below the other
+		// keep the center, move the buttons closer together to not touch the title
+		int top = button1->GetY() + dy/2;
+		if (abs(dy) >= button1->GetHeight() + 16)
+			dy -= dy > 0 ? 8 : -8;
+		button1->SetY(top - dy);
+		button2->SetY(top);
+		button3->SetX(button2->GetX());
+		button3->SetY(button2->GetY() + dy);
+	} else { // side by side
+		const int margin = 40;
+		const int gap = 20;
+		int width = (720 - 2*margin - 2*gap)/3;
+		MenuObject* buttons[3] = { button1, button2, button3 };
+		for (int i = 0; i < 3; i++) {
+			buttons[i]->SetWidth(width);
+			buttons[i]->SetX(margin + i*(width + gap));
+			buttons[i]->SetY(button1->GetY());
+		}
+	}
+}
+
+/** Replaces the title selection menu of a template with separate menus for slideshows and movies */
+bool DVD::CreateTitleKindMenus() {
+	Menu* mainMenu = GetMenu(-1, 0);
+	Menu* listMenu = GetMenu(-1, 1);
+	if (GetVmgm().size() != 2 || !mainMenu || !listMenu)
+		return false;
+	MenuObject* playAllButton = NULL;
+	for (unsigned int i = 0; i < mainMenu->GetObjectsCount(); i++) {
+		MenuObject* obj = mainMenu->GetObject(i);
+		if (obj->IsButton() && !obj->GetAction().IsCustom() && obj->GetAction().IsPlayAll())
+			playAllButton = obj;
+	}
+	MenuObject* slideshowButton = mainMenu->GetButtonByJumpAction(-2, 1, true);
+	if (!playAllButton || !slideshowButton || !GetLabelParam(slideshowButton)
+			|| (!listMenu->GetButtonByJumpAction(0, 0) && !listMenu->GetButtonByJumpAction(-2, 0)))
+		return false;
+	
+	// title selection menu => menu for slideshows
+	wxString prevButton;
+	wxString nextButton;
+	vector<wxString> playAllButtons;
+	for (unsigned int i = 0; i < listMenu->GetObjectsCount(); i++) {
+		MenuObject* obj = listMenu->GetObject(i);
+		DVDAction& action = obj->GetAction();
+		if (!obj->IsButton()) {
+			MenuObjectParam* param = GetLabelParam(obj);
+			if (param && obj->GetParam(param->name).Lower() == wxT("select title"))
+				SetObjectLabel(obj, _("Slideshows"));
+		} else if (action.IsCustom()) {
+			continue;
+		} else if (action.IsPlayAll()) {
+			playAllButtons.push_back(obj->GetId()); // it would play titles of both kinds
+		} else if (action.IsMenu() && action.GetTsi() == -2) {
+			if (action.GetPgci() == 2)
+				nextButton = obj->GetId();
+			else if (action.GetPgci() == 100)
+				prevButton = obj->GetId();
+		}
+	}
+	for (unsigned int i = 0; i < playAllButtons.size(); i++)
+		listMenu->RemoveObject(playAllButtons[i]);
+	listMenu->SetTitleKind(tkSLIDESHOW, prevButton, nextButton);
+	
+	// add menu for movies
+	wxSvgXmlNode* menuXml = listMenu->GetXML(DVDSTYLER_XML);
+	Menu* movieMenu = GetMenu(-1, AddMenu(-1));
+	movieMenu->PutXML(menuXml);
+	delete menuXml;
+	movieMenu->SetTitleKind(tkMOVIE, prevButton, nextButton);
+	for (unsigned int i = 0; i < movieMenu->GetObjectsCount(); i++) {
+		MenuObject* obj = movieMenu->GetObject(i);
+		MenuObjectParam* param = GetLabelParam(obj);
+		if (!obj->IsButton() && param && obj->GetParam(param->name) == _("Slideshows"))
+			SetObjectLabel(obj, _("Movies"));
+	}
+	
+	// main menu
+	wxSvgXmlNode* buttonXml = slideshowButton->GetXML(DVDSTYLER_XML, this, ssmNORMAL, true);
+	MenuObject* movieButton = mainMenu->GetObject(mainMenu->AddObject(buttonXml));
+	delete buttonXml;
+	if (movieButton) {
+		SetObjectLabel(slideshowButton, _("Slideshows"));
+		SetObjectLabel(movieButton, _("Movies"));
+		movieButton->GetAction().SetPgci(2);
+		ArrangeMainButtons(playAllButton, slideshowButton, movieButton);
+	}
+	UpdateTitleKindMenus();
+	return true;
+}
+
+/** Returns true if there are menus that list only one kind of titles */
+bool DVD::HasTitleKindMenus() {
+	for (unsigned int i = 0; i < GetVmgm().size(); i++) {
+		Menu* menu = GetMenu(-1, i);
+		if (menu && menu->GetTitleKind() != tkALL)
+			return true;
+	}
+	return false;
+}
+
+/** Returns true if there is at least one title of given kind */
+bool DVD::HasTitleOfKind(TitleKind kind) {
+	for (unsigned int tsi = 0; tsi < GetTitlesets().size(); tsi++) {
+		PgcArray& titles = GetPgcArray(tsi, false);
+		for (unsigned int pgci = 0; pgci < titles.size(); pgci++)
+			if (titles[pgci]->GetTitleKind() == kind)
+				return true;
+	}
+	return false;
+}
+
+/** Assigns the title button to given title (titleset and title index) */
+static void AssignTitleButton(DVD* dvd, Menu* menu, MenuObject* obj, int tsi, int pgci, int number) {
+	DVDAction& action = obj->GetAction();
+	bool changed = action.GetTsi() != tsi || action.GetPgci() != pgci;
+	action.SetTsi(tsi);
+	action.SetPgci(pgci);
+	Pgc* pgc = dvd->GetPgc(tsi, false, pgci);
+	MenuObjectParam* image = obj->GetImageParam();
+	if (!changed && pgc && image && obj->IsDisplayVideoFrame()
+			&& obj->GetParam(image->name).BeforeFirst(wxT('#'))
+				== pgc->GetVideoFrameUri(action.GetChapter()).BeforeFirst(wxT('#')))
+		return;
+	if (!changed && !pgc)
+		return;
+	// captions are numbers, or file names of movies
+	MenuObjectParam* text = obj->GetParamByName(wxT("text"));
+	if (changed && text && text->type == wxT("text")) {
+		wxString value = obj->GetParam(text->name);
+		if (!pgc || (value.length() == 2 && wxIsdigit(value[0]) && wxIsdigit(value[1])))
+			obj->SetParam(text->name, wxString::Format(wxT("%02d"), number));
+	}
+	menu->UpdateButtonImageFor(tsi, pgci, dvd);
+}
+
+/** Assigns the buttons of the menus for slideshows and movies to the titles, adds menus if there are too few buttons */
+void DVD::UpdateTitleKindMenus() {
+	const TitleKind kinds[2] = { tkSLIDESHOW, tkMOVIE };
+	for (int k = 0; k < 2; k++) {
+		vector<int> pages;
+		for (unsigned int i = 0; i < GetVmgm().size(); i++) {
+			Menu* menu = GetMenu(-1, i);
+			if (menu && menu->GetTitleKind() == kinds[k])
+				pages.push_back(i);
+		}
+		if (pages.size() == 0)
+			continue;
+		vector< pair<int, int> > titles;
+		for (unsigned int tsi = 0; tsi < GetTitlesets().size(); tsi++) {
+			PgcArray& pgcs = GetPgcArray(tsi, false);
+			for (unsigned int pgci = 0; pgci < pgcs.size(); pgci++)
+				if (pgcs[pgci]->GetTitleKind() == kinds[k])
+					titles.push_back(make_pair((int) tsi, (int) pgci));
+		}
+		// assign title buttons
+		unsigned int titleIdx = 0;
+		unsigned int usedPages = 1;
+		for (unsigned int page = 0; page < pages.size(); page++) {
+			Menu* menu = GetMenu(-1, pages[page]);
+			unsigned int firstIdx = titleIdx;
+			int number = titleIdx;
+			for (unsigned int i = 0; i < menu->GetObjectsCount(); i++) {
+				MenuObject* obj = menu->GetObject(i);
+				if (!IsTitleButton(obj))
+					continue;
+				number++;
+				if (titleIdx < titles.size()) {
+					AssignTitleButton(this, menu, obj, titles[titleIdx].first, titles[titleIdx].second, number);
+					titleIdx++;
+				} else
+					AssignTitleButton(this, menu, obj, 0, NO_TITLE, number);
+			}
+			if (titleIdx > firstIdx)
+				usedPages = page + 1;
+			// add page
+			if (page == pages.size() - 1 && titleIdx < titles.size() && titleIdx > firstIdx && GetVmgm().size() < 99) {
+				wxSvgXmlNode* menuXml = menu->GetXML(DVDSTYLER_XML);
+				int pgci = AddMenu(-1);
+				GetMenu(-1, pgci)->PutXML(menuXml);
+				delete menuXml;
+				pages.push_back(pgci);
+			}
+		}
+		// buttons to turn pages
+		for (unsigned int page = 0; page < pages.size(); page++) {
+			Menu* menu = GetMenu(-1, pages[page]);
+			MenuObject* prev = menu->GetObject(menu->GetPrevButton());
+			if (prev && !prev->GetAction().IsCustom())
+				prev->GetAction().SetPgci(page > 0 ? pages[page - 1] : NO_PREV_MENU);
+			MenuObject* next = menu->GetObject(menu->GetNextButton());
+			if (next && !next->GetAction().IsCustom())
+				next->GetAction().SetPgci(page + 1 < usedPages ? pages[page + 1] : NO_NEXT_MENU);
+		}
+	}
+}
+
 /** Fix coordinates of buttons if they are out of range */
 void DVD::FixButtonCoordinates() {
 	for (int tsi = -1; tsi < (int) GetTitlesets().size(); tsi++) {
@@ -456,7 +684,8 @@ wxSvgXmlNode* findTitleSelectionMenu(DVD* dvd) {
 		Menu* menu = menus[menuIdx]->GetMenu();
 		if (!menu)
 			continue;
-		if ((menu->GetButtonByJumpAction(-2, 0) && menu->GetButtonByJumpAction(-2, 1) && menu->GetButtonByJumpAction(-2, 2))
+		if (menu->GetTitleKind() != tkALL
+				|| (menu->GetButtonByJumpAction(-2, 0) && menu->GetButtonByJumpAction(-2, 1) && menu->GetButtonByJumpAction(-2, 2))
 				|| (menu->GetButtonByJumpAction(0, 0) && menu->GetButtonByJumpAction(0, 1) && menu->GetButtonByJumpAction(0, 2))
 				|| (menu->GetButtonByJumpAction(0, 0) && menu->GetButtonByJumpAction(1, 0) && menu->GetButtonByJumpAction(2, 0))) {
 			pgci = menuIdx;

@@ -6,6 +6,7 @@
 
 #include "MenuObject.h"
 #include "mediaenc.h"
+#include "Pgc.h"
 #include <wxSVG/SVGPreserveAspectRatio.h>
 #include <vector>
 
@@ -126,6 +127,17 @@ public:
 	/** Sets g-register for "remember last selected button" */
 	inline void SetRememberLastButtonRegister(int gregister) { m_rememberLastButtonRegister = gregister; }
 	
+	/** Returns the kind of titles listed by this menu, its title buttons are assigned automatically if it isn't tkALL */
+	inline TitleKind GetTitleKind() { return m_titleKind; }
+	/** Sets the kind of titles listed by this menu and ids of the buttons to turn pages */
+	void SetTitleKind(TitleKind titleKind, const wxString& prevButton = wxT(""), const wxString& nextButton = wxT("")) {
+		m_titleKind = titleKind; m_prevButton = prevButton; m_nextButton = nextButton;
+	}
+	/** Returns id of the button to the previous page of titles */
+	inline wxString GetPrevButton() { return m_prevButton; }
+	/** Returns id of the button to the next page of titles */
+	inline wxString GetNextButton() { return m_nextButton; }
+	
 	/** Checks if buttons overlapping */
 	bool isButtonsOverlapping(const wxString& msgPrefix);
 
@@ -171,6 +183,9 @@ private:
 	vector<DVDAction*> m_actions;
 	bool m_rememberLastButton;
 	int m_rememberLastButtonRegister;
+	TitleKind m_titleKind;
+	wxString m_prevButton;
+	wxString m_nextButton;
 	void SetBackground(wxSVGSVGElement* svg, wxString fileName);
 	wxString GetBackground(wxSVGSVGElement* svg);
 	void FixPosition(MenuObject* obj); /** for copy & paste */

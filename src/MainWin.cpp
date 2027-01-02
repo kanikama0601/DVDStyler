@@ -730,7 +730,7 @@ void MainWin::OnClose(wxCloseEvent &event) {
 
 void MainWin::NewDVD(wxString templateFile, wxString discTitle, wxString discLabel, DvdResolution dvdResolution,
 		DiscCapacity capacity, int videoBitrate, int audioBitrate, VideoFormat videoFormat, AudioFormat audioFormat,
-		AspectRatio aspectRatio, DefaultPostCommand defPostCommand, bool chapterMenu) {
+		AspectRatio aspectRatio, DefaultPostCommand defPostCommand, bool chapterMenu, bool titleKindMenu) {
 	if (aspectRatio == ar16_9 && templateFile.Length()
 			&& wxFile::Exists(templateFile.substr(0, templateFile.length()-5) + wxT("WS.dvdt")))
 		templateFile = templateFile.substr(0, templateFile.length()-5) + wxT("WS.dvdt");
@@ -775,6 +775,8 @@ void MainWin::NewDVD(wxString templateFile, wxString discTitle, wxString discLab
 				}
 			}
 		}
+		if (titleKindMenu && !m_dvd->CreateTitleKindMenus())
+			wxLogWarning(_("This template can't be used with separate menus for slideshows and movies."));
 		if (chapterMenu && m_dvd->GetVmgm().size() == 2) {
 			// remove title selection menu
 			m_dvd->GetVmgm().erase(m_dvd->GetVmgm().begin() + 1);
@@ -1022,7 +1024,8 @@ void MainWin::OnNew(wxCommandEvent& event) {
 		wxString templateFile = templateDlg.ShowModal() == wxID_OK ? templateDlg.GetTemplate() : wxT("");
 		NewDVD(templateFile, templateDlg.GetTitle(), dlg.GetLabel(), dlg.GetDvdResolution(), dlg.GetCapacity(),
 				dlg.GetVideoBitrate(), dlg.GetAudioBitrate(), dlg.GetVideoFormat(), dlg.GetAudioFormat(),
-				dlg.GetAspectRatio(), dlg.GetDefPostCommand(), templateDlg.IsChapterMenu());
+				dlg.GetAspectRatio(), dlg.GetDefPostCommand(), templateDlg.IsChapterMenu(),
+				templateDlg.IsTitleKindMenu());
 	}
 }
 

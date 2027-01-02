@@ -35,6 +35,8 @@ public:
 	wxString GetTitle();
 	/** Returns true if chapter menu need to be created */
 	bool IsChapterMenu();
+	/** Returns true if separate menus for slideshows and movies need to be created */
+	bool IsTitleKindMenu();
 
 	//(*Declarations(TemplateDlg)
 	wxThumbnails* m_thumbnails;
@@ -42,6 +44,7 @@ public:
 	wxTextCtrl* m_titleText;
 	wxListBox* m_categoryListBox;
 	wxRadioButton* m_chapterMenu;
+	wxRadioButton* m_titleKindMenu;
 	//*)
 
 protected:
@@ -49,6 +52,7 @@ protected:
 	static const long ID_TEXTCTRL1;
 	static const long ID_RADIOBUTTON1;
 	static const long ID_RADIOBUTTON2;
+	static const long ID_RADIOBUTTON3;
 	static const long CATEGORY_LIST_BOX_ID;
 	static const long THUMBNAILS_ID;
 	//*)
