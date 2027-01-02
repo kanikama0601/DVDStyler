@@ -332,6 +332,10 @@ void MainWin::set_properties() {
 			_("Add File..."), wxT(""));
 #endif
 	m_toolbar->Realize();
+#if defined(__WXMAC__) && wxCHECK_VERSION(3,2,0)
+	// keep the title and tool bar visible in full screen mode (by default wxWidgets hides them)
+	EnableFullScreenView(true, wxFULLSCREEN_ALL & ~wxFULLSCREEN_NOTOOLBAR);
+#endif
 	
 	// dir tree
 	m_dirTree->SetWindowStyle(m_dirTree->GetWindowStyle() | wxCLIP_CHILDREN);

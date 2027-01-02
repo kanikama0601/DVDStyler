@@ -7,6 +7,7 @@ Version 3.4 <2027-01-02>
    * added setting to jump to the next/previous slideshow with the skip buttons of the player
    * fixed chapter times of slideshows
    * fixed display of Japanese text in menus
+   * macOS: the tool bar stays visible in full screen mode
    * updated ffmpeg to version 9.0
    * added builds for macOS (Apple Silicon and Intel) and a portable build for Windows
 
