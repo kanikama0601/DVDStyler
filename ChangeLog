@@ -1,3 +1,15 @@
+Version 3.4 <2027-01-02>
+------------------------
+   
+   * replaced backgrounds, buttons and menu templates with new ones
+   * background images are cropped instead of stretched to the aspect ratio of the menu
+   * menu buttons of slideshows show the photos
+   * added setting to jump to the next/previous slideshow with the skip buttons of the player
+   * fixed chapter times of slideshows
+   * fixed display of Japanese text in menus
+   * updated ffmpeg to version 9.0
+   * added builds for macOS (Apple Silicon and Intel) and a portable build for Windows
+
 Version 3.3 beta 4 <2024-05-26>
 -------------------------------
    

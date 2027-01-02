@@ -186,6 +186,32 @@ int Slideshow::GetResultDuration() {
 	return GetDuration() * GetCount() + (transition ? GetCount() - 1 : 0);
 }
 
+/** Returns count of chapters */
+unsigned int Slideshow::GetChapterCount() const {
+	return m_slides.size() > 0 ? (m_slides.size() + SLIDES_PER_CHAPTER - 1) / SLIDES_PER_CHAPTER : 1;
+}
+
+/** Returns first slide of the chapter or NULL if there is no such chapter */
+Slide* Slideshow::GetChapterSlide(unsigned int chapter) const {
+	unsigned int idx = chapter * SLIDES_PER_CHAPTER;
+	return idx < m_slides.size() ? m_slides[idx] : NULL;
+}
+
+/** Returns start time of the chapter (ms) */
+long Slideshow::GetChapterTime(unsigned int chapter) {
+	// count the frames in the same way as ProcessSlideshow generates them
+	long frames = 0;
+	for (unsigned int i = 0; i < chapter * SLIDES_PER_CHAPTER && i < m_slides.size(); i++) {
+		frames += (int) (GetDuration() * GetFPS());
+		wxString transition = m_slides[i]->GetTransition();
+		if (transition.length() == 0)
+			transition = GetTransition();
+		if (transition.length() && transition != wxT("none") && i != m_slides.size() - 1)
+			frames += (int) GetFPS();
+	}
+	return lround(frames * 1000.0 / GetFPS());
+}
+
 wxSvgXmlNode* Slideshow::GetXML(DVDFileType type, wxSvgXmlNode* node) {
 	if (type != DVDSTYLER_XML)
 		return node;

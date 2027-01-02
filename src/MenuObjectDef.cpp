@@ -655,6 +655,11 @@ void MenuObjectDef::SetParamImageVideo(const wxString& name, const wxString& fil
 	MenuObjectParam* param = GetParamByName(name);
 	if (!param || param->element.size() == 0)
 		return;
+	if (wxImage::FindHandler(filename.AfterLast(wxT('.')).Lower(), wxBITMAP_TYPE_ANY)) {
+		// an image (e.g. slide of a slideshow) has neither position nor duration
+		pos = -1;
+		duration = 0;
+	}
 	for (vector<wxString>::const_iterator elemIt = param->element.begin(); elemIt != param->element.end(); elemIt++) {
 		MenuObjectDef::SetImageVideoParams(GetButtonSVG(), *elemIt, filename, pos, duration);
 	}

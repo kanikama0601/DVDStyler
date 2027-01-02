@@ -565,16 +565,11 @@ wxSvgXmlNode* Vob::GetXML(DVDFileType type, DVD* dvd, int nextTitle) {
 		if (type == DVDSTYLER_XML)
 			node->AddChild(GetSlideshow()->GetXML(type));
 		else if (type == DVDAUTHOR_XML && m_cells.size() == 0) {
-			wxString chapters;
-			int t = 1;
-			for (unsigned i=1; i<GetSlideshow()->size()/5; i++) {
-				t += GetSlideshow()->GetResultDuration();
-				int h = t/3600;
-				int m = (t%3600)/60;
-				int s = t%60;
-				if (chapters.length())
-					chapters += wxT(",");
-				chapters += wxString::Format(wxT("%d:%2d:%2d.1"), h, m, s);
+			wxString chapters = wxT("0:00");
+			for (unsigned int i = 1; i < GetSlideshow()->GetChapterCount(); i++) {
+				// A chapter begins with the GOP (about 0.5 sec) that contains the given time.
+				// Add a bit more than one GOP to not show the end of the previous slide.
+				chapters += wxT(",") + Time2String(GetSlideshow()->GetChapterTime(i) + 600, true);
 			}
 			node->AddProperty(wxT("chapters"), chapters);
 		}

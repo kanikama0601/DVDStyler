@@ -61,7 +61,7 @@ unsigned int Pgc::GetChapterCount(int lastVobi) {
 	for (int vi = 0; vi < lastVobi; vi++) {
 		Vob& vob = *GetVobs()[vi];
 		if (vob.GetSlideshow()) {
-			result += 1 + vob.GetSlideshow()->size() / 5;
+			result += vob.GetSlideshow()->GetChapterCount();
 		} else {
 			result += vob.GetChapterCount();
 		}
@@ -69,7 +69,7 @@ unsigned int Pgc::GetChapterCount(int lastVobi) {
 	return result;
 }
 
-/** Returns URI of video frame */
+/** Returns URI of video frame, for a slideshow it is the image file of the first slide in the chapter */
 wxString Pgc::GetVideoFrameUri(int chapter, long position, bool fileNameOnly) {
 	if (GetVobs().size() == 0)
 		return wxT("");
@@ -77,6 +77,15 @@ wxString Pgc::GetVideoFrameUri(int chapter, long position, bool fileNameOnly) {
 	if (position == -1 && chapter > 0) {
 		for (unsigned int vobi = 0; vobi < m_vobs.size() && chapter >= 0; vobi++) {
 			Vob* vob = GetVobs()[vobi];
+			if (vob->GetSlideshow()) {
+				int count = vob->GetSlideshow()->GetChapterCount();
+				if (chapter < count) {
+					Slide* slide = vob->GetSlideshow()->GetChapterSlide(chapter);
+					return slide ? slide->GetFilename() : wxString();
+				}
+				chapter -= count;
+				continue;
+			}
 			uri = vob->GetFilename();
 			for (vector<Cell*>::iterator it = vob->GetCells().begin();
 					it != vob->GetCells().end() && chapter >= 0; it++) {
@@ -90,6 +99,10 @@ wxString Pgc::GetVideoFrameUri(int chapter, long position, bool fileNameOnly) {
 			return wxT("");
 	} else {
 		Vob* vob = GetVobs()[0];
+		if (vob->GetSlideshow()) {
+			Slide* slide = vob->GetSlideshow()->GetChapterSlide(0);
+			return slide ? slide->GetFilename() : wxString();
+		}
 		uri = vob->GetFilename();
 		if (position == -1 && chapter == 0) {
 			double dpos = vob->GetDuration() < 3600 ? vob->GetDuration() * 0.05 : 180;

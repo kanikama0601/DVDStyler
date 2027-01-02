@@ -2416,6 +2416,10 @@ msgstr ""
 msgid "Default slide transition:"
 msgstr ""
 
+#: src/SettingsDlg.cpp:176
+msgid "Skip buttons of the player jump to the next/previous slideshow"
+msgstr ""
+
 #: src/SettingsDlg.cpp:181
 msgid "Last directory"
 msgstr ""

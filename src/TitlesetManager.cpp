@@ -785,6 +785,15 @@ void TitlesetManager::AddImage(const wxString& fname, bool createTitle, bool upd
 	}
 	slideshow->AddSlide(new Slide(fname));
 	
+	// update menus if a new chapter begins with this slide
+	if (slideshow->size() % Slideshow::SLIDES_PER_CHAPTER == 1) {
+		int tsi = m_dvd->GetTitlesets().size() - 1;
+		m_dvd->UpdateButtonImageFor(tsi, pgcs.size() - 1);
+		if (pgcs.size() == 1 && m_dvd->GetTitleMenuTemplate() && m_dvd->GetVmgm().size() > 0
+				&& m_dvd->GetTitlesets()[tsi]->GetMenus().GetPgciByEntry(wxT("ptt")) >= 0)
+			CreateChapterMenu(tsi, pgc->GetChapterCount());
+	}
+	
 	if (update) {
 		UpdateItems();
 		SendDvdChangedEvent();
