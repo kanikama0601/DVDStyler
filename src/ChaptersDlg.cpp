@@ -338,6 +338,7 @@ void ChaptersDlg::OnSelectionChanged(wxCommandEvent& event) {
 
 void ChaptersDlg::OnKeyDown(wxKeyEvent& event) {
 	switch (event.GetKeyCode()) {
+	case WXK_BACK: // the "delete" key on Mac keyboards
 	case WXK_DELETE: {
 		wxCommandEvent evt;
 		OnDelBt(evt);

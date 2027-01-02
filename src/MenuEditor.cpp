@@ -1194,6 +1194,7 @@ void MenuEditor::OnKeyDown(wxKeyEvent& event) {
 				DoSelect(m_menu->GetObject(idx)->GetId(), true, true);
 			break;
 		}
+		case WXK_BACK: // the "delete" key on Mac keyboards
 		case WXK_DELETE:
 			if (m_selectedIds.size() > 0) {
 				wxCommandEvent evt;

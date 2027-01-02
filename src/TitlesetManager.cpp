@@ -372,6 +372,7 @@ void TitlesetManager::UpdateItems(wxProgressDialog* progressDlg) {
 	if (m_selectedMenu>=0 && m_selectedMenu<(int)m_items.Count())
 		selectedMenuId = m_items[m_selectedMenu]->GetId();
 	WX_CLEAR_ARRAY(m_items);
+	SetSelected(-1); // the index may belong to another title now, don't let the delete key remove it
 	Menus* menus = &m_dvd->GetVmgm();
 	for (int pgci = 0; pgci<(int)menus->Count(); pgci++) {
 		Pgc* pgc = (*menus)[pgci];
@@ -1325,6 +1326,20 @@ void TitlesetManager::OnDelete(wxCommandEvent& WXUNUSED(event)) {
 	SetSelected(-1);
 	UpdateItems();
 	SendDvdChangedEvent();
+}
+
+void TitlesetManager::OnKeyDown(wxKeyEvent& event) {
+	switch (event.GetKeyCode()) {
+	case WXK_DELETE:
+	case WXK_BACK: { // the "delete" key on Mac keyboards
+		wxCommandEvent evt;
+		OnDelete(evt);
+		break;
+	}
+	default:
+		wxThumbnails::OnKeyDown(event);
+		break;
+	}
 }
 
 void TitlesetManager::OnProps(wxCommandEvent& WXUNUSED(event)) {
