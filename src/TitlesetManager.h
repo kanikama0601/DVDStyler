@@ -71,6 +71,7 @@ class TitlesetManager: public wxThumbnails {
 	void OnPaste(wxCommandEvent& WXUNUSED(event));
 	void OnUpdateUIObjectPaste(wxUpdateUIEvent& event);
 	void OnMouseMove(wxMouseEvent &event);
+	void OnKeyDown(wxKeyEvent& event) override;
 	void FixVobChapters(Pgc* pgc, int vobi, int vobi2);
 
     DECLARE_EVENT_TABLE()
