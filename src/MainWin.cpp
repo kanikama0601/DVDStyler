@@ -1130,7 +1130,7 @@ void MainWin::AddUndo() {
 		return;
 	}
 	while ((int) m_undoPos < (int) m_undoHistory.size() - 1) {
-		m_undoHistory.erase(m_undoHistory.end());
+		m_undoHistory.pop_back();
 	}
 	if (m_undoHistory.size() > (unsigned int) s_config.GetUndoHistorySize())
 		m_undoHistory.erase(m_undoHistory.begin());
