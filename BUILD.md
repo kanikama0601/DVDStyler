@@ -12,7 +12,7 @@ When all builds and their tests have passed, they are published under **Releases
 - `DVDStyler-<version>-macos-x86_64.dmg`: for Intel Macs
 - `DVDStyler-<version>-macos-arm64.dmg`: for Apple Silicon Macs
 
-The version goes up by itself with each release: 3.3b7, 3.3b8, 3.3b9 and so on.
+The version goes up by itself with each release: 3.4, 3.4.1, 3.4.2 and so on.
 To start another series, such as 3.4, change the version in `configure.ac`.
 
 Run on another branch than `master`, it only builds: the files are then under
