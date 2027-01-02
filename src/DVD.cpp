@@ -499,6 +499,8 @@ bool DVD::CreateTitleKindMenus() {
 		movieButton->GetAction().SetPgci(2);
 		ArrangeMainButtons(playAllButton, slideshowButton, movieButton);
 	}
+	// slideshows and movies are usually in different titlesets
+	SetPlayAllTitlesets();
 	UpdateTitleKindMenus();
 	return true;
 }
@@ -511,6 +513,20 @@ bool DVD::HasTitleKindMenus() {
 			return true;
 	}
 	return false;
+}
+
+/** Lets the "play all"-buttons of the VMGM menus play the titles of all titlesets */
+void DVD::SetPlayAllTitlesets() {
+	for (unsigned int i = 0; i < GetVmgm().size(); i++) {
+		Menu* menu = GetMenu(-1, i);
+		if (!menu)
+			continue;
+		for (unsigned int j = 0; j < menu->GetObjectsCount(); j++) {
+			MenuObject* obj = menu->GetObject(j);
+			if (obj->IsButton() && obj->GetAction().IsPlayAll())
+				obj->GetAction().SetPlayAllTitlesets(true);
+		}
+	}
 }
 
 /** Returns true if there is at least one title of given kind */
@@ -821,6 +837,9 @@ bool DVD::PutXML(const wxSvgXmlDocument& xml, wxProgressDialog* progressDlg) {
 		}
 		child = child->GetNext();
 	}
+	// up to format 4 "play all" of these menus stopped at the end of the titleset
+	if (format < 5 && HasTitleKindMenus())
+		SetPlayAllTitlesets();
 	return true;
 }
 
@@ -832,7 +851,7 @@ wxSvgXmlDocument* DVD::GetXml() {
 	m_lastMenuRegister = -1;
 	wxSvgXmlDocument* xml = new wxSvgXmlDocument;
 	wxSvgXmlNode* root = new wxSvgXmlNode(wxSVGXML_ELEMENT_NODE, wxT("dvdstyler"));
-	root->AddProperty(wxT("format"), wxT("4"));
+	root->AddProperty(wxT("format"), wxT("5"));
 	if (m_templateFile.length() > 0) {
 		wxString tplName = m_templateFile;
 		wxString dir = TEMPLATES_DIR;
@@ -922,10 +941,31 @@ static bool IsSlideshowTitle(Pgc* pgc) {
 			&& pgc->GetVobs()[0]->GetCells().size() == 0;
 }
 
-/** Returns true if the slideshow title can be put together with other ones */
-static bool IsSlideshowMergeable(Pgc* pgc) {
+/** Returns true if the title consists of one video without further chapters */
+static bool IsSingleChapterMovie(Pgc* pgc) {
+	if (pgc->GetVobs().size() != 1)
+		return false;
+	Vob* vob = pgc->GetVobs()[0];
+	if (vob->GetSlideshow() || vob->GetMenu() || vob->GetPause() != 0 || vob->GetCells().size() > 1)
+		return false;
+	if (vob->GetCells().size() == 0)
+		return true;
+	Cell* cell = vob->GetCells()[0];
+	return cell->IsChapter() && cell->GetStart() == 0 && cell->GetEnd() == -1 && cell->GetPause() == 0
+			&& cell->GetCommands().length() == 0;
+}
+
+/** Returns true if the title has one chapter if the skip buttons have to jump to the next title */
+static bool IsSkipTitle(Pgc* pgc) {
+	return IsSlideshowTitle(pgc) || IsSingleChapterMovie(pgc);
+}
+
+/** Returns true if the title can be put together with other ones */
+static bool IsTitleMergeable(Pgc* pgc) {
 	static wxRegEx reLocal(wxT("jump (cell|program|pgc|chapter)|goto|break"));
-	return IsSlideshowTitle(pgc) && pgc->GetPreCommands().length() == 0 && !reLocal.Matches(pgc->GetPostCommands());
+	// the subtitles of a title share one palette
+	return IsSkipTitle(pgc) && pgc->GetPreCommands().length() == 0 && !reLocal.Matches(pgc->GetPostCommands())
+			&& pgc->GetPalette().length() == 0 && pgc->GetVobs()[0]->GetSubtitleStreamsCount() == 0;
 }
 
 /** Returns the children with the given name */
@@ -937,8 +977,8 @@ static vector<wxSvgXmlNode*> GetChildNodes(wxSvgXmlNode* node, const wxString& n
 	return result;
 }
 
-/** Removes chapter numbers from the jumps to slideshows: only their first chapter is left */
-static void RemoveSlideshowChapters(wxSvgXmlNode* node, DVD* dvd, int tsi) {
+/** Removes chapter numbers from the jumps to titles that have only one chapter, see MergeTitles() */
+static void RemoveTitleChapters(wxSvgXmlNode* node, DVD* dvd, int tsi) {
 	if (node->GetType() == wxSVGXML_TEXT_NODE) {
 		static wxRegEx reJump(wxT("(titleset ([0-9]+) )?title ([0-9]+)( chapter [0-9]+)"));
 		wxString src = node->GetContent();
@@ -959,42 +999,239 @@ static void RemoveSlideshowChapters(wxSvgXmlNode* node, DVD* dvd, int tsi) {
 			size_t start, len, chStart, chLen;
 			reJump.GetMatch(&start, &len, 0);
 			reJump.GetMatch(&chStart, &chLen, 4);
-			bool slideshow = targetTsi < (int) dvd->GetTitlesets().size() && pgci >= 0
+			bool skipTitle = targetTsi < (int) dvd->GetTitlesets().size() && pgci >= 0
 					&& pgci < (int) dvd->GetTitlesets()[targetTsi]->GetTitles().size()
-					&& IsSlideshowTitle(dvd->GetTitlesets()[targetTsi]->GetTitles()[pgci]);
-			dst += src.Mid(0, slideshow ? chStart : start + len);
+					&& IsSkipTitle(dvd->GetTitlesets()[targetTsi]->GetTitles()[pgci]);
+			dst += src.Mid(0, skipTitle ? chStart : start + len);
 			src = src.Mid(start + len);
 		}
 		if (dst.length())
 			node->SetContent(dst + src);
 	}
 	for (wxSvgXmlNode* child = node->GetChildren(); child != NULL; child = child->GetNext())
-		RemoveSlideshowChapters(child, dvd, tsi);
+		RemoveTitleChapters(child, dvd, tsi);
+}
+
+/** Returns true if the video and audio of all titles have the default formats of the DVD */
+static bool HasDefaultFormats(DVD* dvd, Titles& titles) {
+	for (unsigned int i = 0; i < titles.size(); i++) {
+		for (unsigned int j = 0; j < titles[i]->GetVobs().size(); j++) {
+			vector<Stream*>& streams = titles[i]->GetVobs()[j]->GetStreams();
+			for (unsigned int k = 0; k < streams.size(); k++) {
+				Stream* st = streams[k];
+				if (st->GetType() == stVIDEO && st->GetVideoFormat() != vfNONE
+						&& (st->GetVideoFormat() == vfCOPY ? st->GetSourceVideoFormat() : st->GetVideoFormat())
+								!= dvd->GetVideoFormat())
+					return false;
+				if (st->GetType() == stAUDIO && st->GetAudioFormat() != afNONE
+						&& (st->GetAudioFormat() == afCOPY ? st->GetSourceAudioFormat() : st->GetAudioFormat())
+								!= dvd->GetAudioFormat())
+					return false;
+			}
+		}
+	}
+	return true;
+}
+
+/** Returns the settings (video, audio and subpicture) of the titles of a titleset */
+static wxString GetTitlesSettings(wxSvgXmlNode* node) {
+	wxString result;
+	for (wxSvgXmlNode* child = node->GetChildren(); child != NULL; child = child->GetNext()) {
+		if (child->GetType() != wxSVGXML_ELEMENT_NODE || child->GetName() == wxT("pgc"))
+			continue;
+		result += wxT("<") + child->GetName();
+		for (wxSvgXmlProperty* attr = child->GetProperties(); attr != NULL; attr = attr->GetNext())
+			result += wxT(" ") + attr->GetName() + wxT("=") + attr->GetValue();
+		result += wxT(">") + GetTitlesSettings(child);
+	}
+	return result;
+}
+
+/**
+ * Changes the numbers of titlesets and titles in the commands after titlesets were put together.
+ * @param titlesets new numbers of the titlesets
+ * @param offsets count of titles that were inserted before the titles of the titleset
+ * @param tsi old index of the titleset with the commands or -1 for VMGM
+ */
+static void RenumberTitles(wxSvgXmlNode* node, const vector<int>& titlesets, const vector<int>& offsets, int tsi) {
+	if (node->GetType() == wxSVGXML_TEXT_NODE) {
+		static wxRegEx reTarget(wxT("(vmgm |titleset ([0-9]+) )title ([0-9]+)|titleset ([0-9]+)|title ([0-9]+)"));
+		wxString src = node->GetContent();
+		wxString dst;
+		while (reTarget.Matches(src)) {
+			size_t start, len;
+			reTarget.GetMatch(&start, &len, 0);
+			wxString target = reTarget.GetMatch(src, 0);
+			long titleset = 0;
+			long title = 0;
+			if (reTarget.GetMatch(src, 2).ToLong(&titleset) || reTarget.GetMatch(src, 4).ToLong(&titleset)) {
+				if (titleset > 0 && titleset <= (long) titlesets.size()) {
+					target = wxString::Format(wxT("titleset %d"), titlesets[titleset - 1]);
+					if (reTarget.GetMatch(src, 3).ToLong(&title))
+						target += wxString::Format(wxT(" title %d"), (int) title + offsets[titleset - 1]);
+				}
+			} else if (tsi >= 0 && reTarget.GetMatch(src, 5).ToLong(&title))
+				target = wxString::Format(wxT("title %d"), (int) title + offsets[tsi]);
+			dst += src.Mid(0, start) + target;
+			src = src.Mid(start + len);
+		}
+		if (dst.length())
+			node->SetContent(dst + src);
+	}
+	for (wxSvgXmlNode* child = node->GetChildren(); child != NULL; child = child->GetNext())
+		RenumberTitles(child, titlesets, offsets, tsi);
+}
+
+/**
+ * Puts successive titlesets without own menus together, because players can't skip from one titleset to the next.
+ * The numbers of titles on the disc don't change.
+ * @param nodes nodes of the titlesets or NULL if the titleset is empty
+ * @param titles returns the titles of each titleset that is left
+ */
+static void MergeTitlesets(wxSvgXmlNode* vmgmNode, vector<wxSvgXmlNode*>& nodes, DVD* dvd,
+		vector< vector<Pgc*> >& titles) {
+	vector<int> numbers;
+	vector<int> offsets;
+	vector<wxSvgXmlNode*> result;
+	bool prevMergeable = false;
+	for (unsigned int i = 0; i < nodes.size(); i++) {
+		Titleset* titleset = dvd->GetTitlesets()[i];
+		vector<Pgc*> pgcs;
+		for (unsigned int j = 0; j < titleset->GetTitles().size(); j++)
+			pgcs.push_back(titleset->GetTitles()[j]);
+		bool mergeable = nodes[i] && pgcs.size() > 0 && titleset->GetMenus().size() == 0
+				&& HasDefaultFormats(dvd, titleset->GetTitles());
+		bool merge = mergeable && prevMergeable
+				&& GetTitlesSettings(GetChildNodes(nodes[i], wxT("titles"))[0])
+						== GetTitlesSettings(GetChildNodes(result.back(), wxT("titles"))[0]);
+		if (nodes[i] && !merge) {
+			result.push_back(nodes[i]);
+			titles.push_back(vector<Pgc*>());
+		}
+		numbers.push_back(result.size() > 0 ? result.size() : 1);
+		offsets.push_back(merge ? titles.back().size() : 0);
+		if (nodes[i]) {
+			titles.back().insert(titles.back().end(), pgcs.begin(), pgcs.end());
+			prevMergeable = mergeable;
+		}
+	}
+	RenumberTitles(vmgmNode, numbers, offsets, -1);
+	for (unsigned int i = 0; i < nodes.size(); i++) {
+		if (!nodes[i])
+			continue;
+		RenumberTitles(nodes[i], numbers, offsets, i);
+		if (nodes[i] == result[numbers[i] - 1])
+			continue;
+		wxSvgXmlNode* source = GetChildNodes(nodes[i], wxT("titles"))[0];
+		wxSvgXmlNode* target = GetChildNodes(result[numbers[i] - 1], wxT("titles"))[0];
+		vector<wxSvgXmlNode*> pgcNodes = GetChildNodes(source, wxT("pgc"));
+		for (unsigned int j = 0; j < pgcNodes.size(); j++) {
+			source->RemoveChild(pgcNodes[j]);
+			target->AddChild(pgcNodes[j]);
+		}
+		delete nodes[i];
+	}
+	nodes = result;
+}
+
+/** Splits the jump to the next title for "play all" (see Pgc::GetXML) off the post commands */
+static bool SplitPlayAll(const wxString& commands, wxString& condition, wxString& jump, wxString& rest) {
+	static wxRegEx rePlayAll(wxT("^if (\\(g[0-9]+ gt 0\\)) (jump title [0-9]+;)"));
+	rest = commands;
+	if (!rePlayAll.Matches(commands))
+		return false;
+	condition = rePlayAll.GetMatch(commands, 1);
+	jump = rePlayAll.GetMatch(commands, 2);
+	rest = commands.Mid(rePlayAll.GetMatch(commands, 0).length());
+	return true;
+}
+
+/** Returns the post commands of the title without the jump for "play all" */
+static wxString GetPostCommandsRest(wxSvgXmlNode* pgcNode) {
+	vector<wxSvgXmlNode*> postNodes = GetChildNodes(pgcNode, wxT("post"));
+	wxString condition, jump, rest;
+	if (postNodes.size())
+		SplitPlayAll(postNodes[0]->GetChildren()->GetContent(), condition, jump, rest);
+	return rest;
+}
+
+/** Returns the commands that are the same at the end of all given commands */
+static wxString GetCommonEnd(const wxArrayString& commands) {
+	wxString common = commands[0];
+	for (unsigned int i = 1; i < commands.size(); i++)
+		if (commands[i].length() < common.length())
+			common = commands[i];
+	for (unsigned int i = 0; i < commands.size(); i++) {
+		size_t pos = commands[i].length() - common.length();
+		if (commands[i].Mid(pos) != common
+				|| (pos > 0 && commands[i].Mid(pos - 1, 1) != wxT(";") && commands[i].Mid(pos - 1, 1) != wxT("}")))
+			return wxT("");
+	}
+	return common;
+}
+
+/**
+ * Returns post commands that run the given commands depending on the current chapter.
+ * The commands that are the same in all chapters are written only once, because the number of commands is limited.
+ */
+static wxString GetChapterPostCommands(const wxArrayString& commands) {
+	wxString condition;
+	wxString playAll;
+	wxArrayString rests;
+	for (unsigned int i = 0; i < commands.size(); i++) { // s7 is the number of the current chapter
+		wxString jump, rest;
+		if (SplitPlayAll(commands[i], condition, jump, rest))
+			playAll += wxString::Format(wxT("if (s7 == %u) "), i + 1) + jump;
+		rests.Add(rest);
+	}
+	if (playAll.length())
+		playAll = wxT("if ") + condition + wxT(" {") + playAll + wxT("}");
+	
+	wxString common = GetCommonEnd(rests);
+	wxString others;
+	for (unsigned int i = 0; i < rests.size(); i++)
+		if (rests[i].length() > common.length())
+			others += wxString::Format(wxT("if (s7 == %u) {"), i + 1)
+					+ rests[i].Mid(0, rests[i].length() - common.length()) + wxT("}");
+	return playAll + others + common;
 }
 
 /**
  * Makes one chapter of every slideshow, so that the skip buttons of a player don't stop at the photos.
- * Players skip only within a title. Therefore successive slideshows are put together in the first title.
- * The other titles remain, with an empty video, and only jump to the chapter with their slideshow.
+ * Players skip only within a title. Therefore successive slideshows and movies without further chapters
+ * are put together in the first title.
+ * The other titles remain, with an empty video, and only jump to the chapter with their slideshow or movie.
  * In this way the numbers of titles don't change.
  */
-static void MergeSlideshows(wxSvgXmlNode* titlesNode, DVD* dvd, Titles& titles) {
-	// The commands of a title are limited to 128. They include the post commands of all its slideshows.
-	const unsigned int MAX_SLIDESHOWS = 16;
+static void MergeTitles(wxSvgXmlNode* titlesNode, DVD* dvd, const vector<Pgc*>& titles) {
+	// The commands of a title are limited to 128. They include the post commands of all its chapters:
+	// about 3 commands per chapter and 4 more if its post commands differ
+	const unsigned int MAX_COMMANDS = 120;
 	vector<wxSvgXmlNode*> pgcNodes = GetChildNodes(titlesNode, wxT("pgc"));
 	for (unsigned int first = 0; first < pgcNodes.size(); first++) {
-		if (!IsSlideshowTitle(titles[first]))
+		if (!IsSkipTitle(titles[first]))
 			continue;
 		unsigned int count = 1;
-		if (IsSlideshowMergeable(titles[first]))
-			while (count < MAX_SLIDESHOWS && first + count < pgcNodes.size()
-					&& IsSlideshowMergeable(titles[first + count]))
+		if (IsTitleMergeable(titles[first])) {
+			wxArrayString rests;
+			rests.Add(GetPostCommandsRest(pgcNodes[first]));
+			while (first + count < pgcNodes.size() && IsTitleMergeable(titles[first + count])
+					&& titles[first + count]->GetVobs()[0]->GetAudioStreamCount()
+							== titles[first]->GetVobs()[0]->GetAudioStreamCount()) {
+				rests.Add(GetPostCommandsRest(pgcNodes[first + count]));
+				wxString common = GetCommonEnd(rests);
+				unsigned int commands = 0;
+				for (unsigned int i = 0; i < rests.size(); i++)
+					commands += rests[i] == common ? 3 : 7;
+				if (commands > MAX_COMMANDS)
+					break;
 				count++;
+			}
+		}
 		
 		wxSvgXmlNode* firstNode = pgcNodes[first];
 		wxSvgXmlNode* firstPost = NULL;
 		wxArrayString postCommands;
-		bool samePost = true;
 		vector<wxSvgXmlNode*> vobNodes;
 		for (unsigned int i = 0; i < count; i++) {
 			wxSvgXmlNode* pgcNode = pgcNodes[first + i];
@@ -1003,12 +1240,11 @@ static void MergeSlideshows(wxSvgXmlNode* titlesNode, DVD* dvd, Titles& titles) 
 			vobNodes.push_back(vobNode);
 			vector<wxSvgXmlNode*> postNodes = GetChildNodes(pgcNode, wxT("post"));
 			postCommands.Add(postNodes.size() ? postNodes[0]->GetChildren()->GetContent() : wxString(wxT("exit;")));
-			samePost = samePost && postCommands[i] == postCommands[0];
 			if (i == 0) {
 				firstPost = postNodes.size() ? postNodes[0] : NULL;
 				continue;
 			}
-			// move the slideshow and let the title jump to it
+			// move the video and let the title jump to it
 			pgcNode->RemoveChild(vobNode);
 			if (postNodes.size()) {
 				pgcNode->RemoveChild(postNodes[0]);
@@ -1029,12 +1265,11 @@ static void MergeSlideshows(wxSvgXmlNode* titlesNode, DVD* dvd, Titles& titles) 
 			XmlWriteValue(pgcNode, wxT("post"), jump);
 		}
 		if (count > 1) {
-			// after each slideshow run the post commands of its title
+			// after each chapter run the post commands of its title
 			if (firstPost) {
 				firstNode->RemoveChild(firstPost);
 				delete firstPost;
 			}
-			wxString post = samePost ? postCommands[0] : wxString();
 			for (unsigned int i = 0; i < count; i++) {
 				wxSvgXmlNode* cellNode = new wxSvgXmlNode(wxSVGXML_ELEMENT_NODE, wxT("cell"));
 				cellNode->AddProperty(wxT("start"), wxT("0"));
@@ -1045,10 +1280,8 @@ static void MergeSlideshows(wxSvgXmlNode* titlesNode, DVD* dvd, Titles& titles) 
 				vobNodes[i]->AddChild(cellNode);
 				if (i > 0)
 					firstNode->AddChild(vobNodes[i]);
-				if (!samePost) // s7 is the number of the current chapter
-					post += wxString::Format(wxT("if (s7 == %u) {"), i + 1) + postCommands[i] + wxT("}");
 			}
-			XmlWriteValue(firstNode, wxT("post"), post);
+			XmlWriteValue(firstNode, wxT("post"), GetChapterPostCommands(postCommands));
 		}
 		first += count - 1;
 	}
@@ -1075,19 +1308,28 @@ bool DVD::SaveDVDAuthor(wxString fname) {
 	bool skipWholeSlideshow = s_config.GetSkipWholeSlideshow();
 	wxSvgXmlNode* vmgmNode = GetVmgm().GetXML(DVDAUTHOR_XML, this); // vmgm
 	if (skipWholeSlideshow)
-		RemoveSlideshowChapters(vmgmNode, this, -1);
+		RemoveTitleChapters(vmgmNode, this, -1);
 	root->AddChild(vmgmNode);
+	vector<wxSvgXmlNode*> titlesetNodes;
 	for (unsigned int i = 0; i < m_titlesets.GetCount(); i++) {
 		int nextTitleset = i < m_titlesets.GetCount() - 1 && !m_titlesets[i + 1]->IsEmpty() ? i + 2 : -1;
+		wxSvgXmlNode* titlesetNode = NULL;
 		if (!m_titlesets[i]->IsEmpty()) {
-			wxSvgXmlNode* titlesetNode = m_titlesets[i]->GetXML(DVDAUTHOR_XML, this, nextTitleset); // titleset
-			if (skipWholeSlideshow) {
-				RemoveSlideshowChapters(titlesetNode, this, i);
-				MergeSlideshows(GetChildNodes(titlesetNode, wxT("titles"))[0], this, m_titlesets[i]->GetTitles());
-			}
-			root->AddChild(titlesetNode);
+			titlesetNode = m_titlesets[i]->GetXML(DVDAUTHOR_XML, this, nextTitleset); // titleset
+			if (skipWholeSlideshow)
+				RemoveTitleChapters(titlesetNode, this, i);
 		}
+		titlesetNodes.push_back(titlesetNode);
 	}
+	if (skipWholeSlideshow) {
+		vector< vector<Pgc*> > titles;
+		MergeTitlesets(vmgmNode, titlesetNodes, this, titles);
+		for (unsigned int i = 0; i < titlesetNodes.size(); i++)
+			MergeTitles(GetChildNodes(titlesetNodes[i], wxT("titles"))[0], this, titles[i]);
+	}
+	for (unsigned int i = 0; i < titlesetNodes.size(); i++)
+		if (titlesetNodes[i])
+			root->AddChild(titlesetNodes[i]);
 	xml.SetRoot(root);
 	return xml.Save(fname);
 }

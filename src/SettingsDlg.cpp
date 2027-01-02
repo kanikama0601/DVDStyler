@@ -171,7 +171,7 @@ void SettingsDlg::CreatePropPanel(wxSizer* sizer) {
 	if (GetLastControl()->GetBestSize().GetWidth() < defButtonChoice->GetBestSize().GetWidth())
 		GetLastControl()->SetMinSize(defButtonChoice->GetBestSize());
 	AddText(interfaceGrid, wxEmptyString);
-	AddCheckProp(interfaceGrid, _("Skip buttons of the player jump to the next/previous slideshow"),
+	AddCheckProp(interfaceGrid, _("Skip buttons of the player jump to the next/previous slideshow or movie"),
 			s_config.GetSkipWholeSlideshow(def));
 
 	// File Browser start directory

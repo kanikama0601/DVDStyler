@@ -2417,7 +2417,7 @@ msgid "Default slide transition:"
 msgstr ""
 
 #: src/SettingsDlg.cpp:176
-msgid "Skip buttons of the player jump to the next/previous slideshow"
+msgid "Skip buttons of the player jump to the next/previous slideshow or movie"
 msgstr ""
 
 #: src/SettingsDlg.cpp:181
