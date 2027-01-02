@@ -61,7 +61,7 @@ jobs:
         with:
           path: dist
           # Skip the test logs; each artifact holds the file plus its .sha256.
-          pattern: '{windows-x64,macos-x86_64,macos-arm64}'
+          pattern: '{windows-x64,macos-x86_64}'
           merge-multiple: true
 
       - name: Create release
@@ -71,7 +71,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           ls -l dist
-          for f in win64.zip macos-x86_64.dmg macos-arm64.dmg; do
+          for f in win64.zip macos-x86_64.dmg; do
             ls "dist/DVDStyler-$VERSION-$f" >/dev/null || { echo "::error::missing release file $f"; exit 1; }
           done
           (cd dist && sha256sum -c -- *.sha256)
@@ -82,8 +82,8 @@ jobs:
           **Downloads**
           - \`DVDStyler-$VERSION-win64.zip\`: portable Windows x64 build (Windows 10 or newer). Unzip anywhere (not under
             \`C:\\Program Files\`) and run \`bin\\DVDStyler.exe\`.
-          - \`DVDStyler-$VERSION-macos-arm64.dmg\`: for Macs with Apple Silicon (M1 or newer), macOS 11 or newer.
           - \`DVDStyler-$VERSION-macos-x86_64.dmg\`: for Macs with an Intel processor, macOS 11 or newer.
+            Macs with Apple Silicon (M1 or newer) need Rosetta 2 to run it.
 
           The macOS app is not notarized by Apple, so macOS blocks it the first time it is opened.
           Allow it under *System Settings > Privacy & Security > Open Anyway*.
