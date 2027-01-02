@@ -135,6 +135,8 @@ public:
 	void UpdateTitleKindMenus();
 	/** Returns true if there are menus that list only one kind of titles */
 	bool HasTitleKindMenus();
+	/** Lets the "play all"-buttons of the VMGM menus play the titles of all titlesets */
+	void SetPlayAllTitlesets();
 	/** Returns true if there is at least one title of given kind */
 	bool HasTitleOfKind(TitleKind kind);
 	/** Fix coordinates of buttons if they are out of range */
