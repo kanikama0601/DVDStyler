@@ -367,6 +367,7 @@ void TitlesetManager::UpdateItems(wxProgressDialog* progressDlg) {
 	if (m_progressDlg)
 		m_progressDlg->Pulse();
 	wxThumbnailFactory::ClearQueue(this);
+	m_dvd->UpdateTitleKindMenus();
 
 	int selectedMenuId = -1; // to update m_selectedMenu
 	if (m_selectedMenu>=0 && m_selectedMenu<(int)m_items.Count())
@@ -652,7 +653,7 @@ bool TitlesetManager::AddVideo(const wxString& fname, bool createTitle, int tsi,
 		pgc->GetVobs().Add(vob);
 		pgcs.Add(pgc);
 		m_dvd->UpdateButtonImageFor(tsi, pgcs.GetCount() - 1);
-		if (allowMenuDuplication && !m_dvd->HasButtonWithJumpAction(tsi, pgcs.GetCount() - 1) && pgcs.GetCount() > 4) {
+		if (allowMenuDuplication && !m_dvd->HasTitleKindMenus() && !m_dvd->HasButtonWithJumpAction(tsi, pgcs.GetCount() - 1) && pgcs.GetCount() > 4) {
 			// find menu to duplicate
 			bool found = false;
 			Menus& vmgmMenus = m_dvd->GetVmgm();
@@ -993,6 +994,15 @@ bool TitlesetManager::CreateChapterMenu(int targetTsi, int chapterCount) {
 		}
 		Menu* menu = m_dvd->GetMenu(targetTsi, pgci2);
 		menu->PutXML(m_dvd->GetTitleMenuTemplate());
+		if (menu->GetTitleKind() != tkALL) { // restore the jump actions of the title selection menu
+			MenuObject* prevButton = menu->GetObject(menu->GetPrevButton());
+			if (prevButton)
+				prevButton->GetAction().SetPgci(100);
+			MenuObject* nextButton = menu->GetObject(menu->GetNextButton());
+			if (nextButton)
+				nextButton->GetAction().SetPgci(2);
+			menu->SetTitleKind(tkALL);
+		}
 		menu->SetAspectRatio(m_dvd->GetAspectRatio());
 		menu->SetVideoFormat(m_dvd->GetVideoFormat());
 
@@ -1024,7 +1034,8 @@ bool TitlesetManager::CreateChapterMenu(int targetTsi, int chapterCount) {
 					value = _("Back");
 				else if (value == wxT("Play all"))
 					value = _("Play all");
-				else if (!obj->IsButton() && (value == wxT("Select title") || value == _("Select title")))
+				else if (!obj->IsButton() && (value == wxT("Select title") || value == _("Select title")
+						|| value == _("Slideshows") || value == _("Movies")))
 					value = _("Select chapter");
 				else
 					continue;

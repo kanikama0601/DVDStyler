@@ -274,7 +274,7 @@ bool DVDStyler::OnInit() {
 				mainWin->NewDVD(templateFile, templateDlg.GetTitle(), dlg.GetLabel(),
 						dlg.GetDvdResolution(), dlg.GetCapacity(), dlg.GetVideoBitrate(), dlg.GetAudioBitrate(),
 						dlg.GetVideoFormat(), dlg.GetAudioFormat(), dlg.GetAspectRatio(),
-						dlg.GetDefPostCommand(), templateDlg.IsChapterMenu());
+						dlg.GetDefPostCommand(), templateDlg.IsChapterMenu(), templateDlg.IsTitleKindMenu());
 			} else if (dlg.GetOpenFilename().length() > 0) {
 				mainWin->Open(dlg.GetOpenFilename());
 			} else {

@@ -3698,6 +3698,19 @@ msgstr "下線"
 msgid "Up"
 msgstr "上"
 
+
+msgid "Slideshows and movies"
+msgstr "スライドショー/ムービー別"
+
+msgid "Slideshows"
+msgstr "スライドショー"
+
+msgid "Movies"
+msgstr "ムービー"
+
+msgid "This template can't be used with separate menus for slideshows and movies."
+msgstr "このテンプレートでは、スライドショーとムービーのメニューを分けられません。"
+
 #~ msgid "T"
 #~ msgstr "T"
 

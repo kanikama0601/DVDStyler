@@ -7,6 +7,13 @@
 #include "Vob.h"
 #include <set>
 
+/** Kind of titles, menus can be restricted to one of them */
+enum TitleKind {
+	tkALL,
+	tkSLIDESHOW,
+	tkMOVIE
+};
+
 class PgcArray;
 class wxProgressDialog;
 #define StringSet std::set<wxString>
@@ -34,6 +41,8 @@ public:
 	Menu* GetMenu();
 	/** Returns slideshow */
     Slideshow* GetSlideshow();
+	/** Returns the kind of title: slideshow or movie (tkALL if the title is empty) */
+	TitleKind GetTitleKind();
     
     /** Returns count of chapters in the title */
     unsigned int GetChapterCount(int lastVobi = -1);

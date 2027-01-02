@@ -126,6 +126,17 @@ public:
 	void UpdateMenusLocations();
 	/** Updates image in buttons with given jump action */
 	bool UpdateButtonImageFor(int actionTsi, int actionPgci);
+	/**
+	 * Replaces the title selection menu of a template with separate menus for slideshows and movies
+	 * @return false if the template isn't suitable
+	 */
+	bool CreateTitleKindMenus();
+	/** Assigns the buttons of the menus for slideshows and movies to the titles, adds menus if there are too few buttons */
+	void UpdateTitleKindMenus();
+	/** Returns true if there are menus that list only one kind of titles */
+	bool HasTitleKindMenus();
+	/** Returns true if there is at least one title of given kind */
+	bool HasTitleOfKind(TitleKind kind);
 	/** Fix coordinates of buttons if they are out of range */
 	void FixButtonCoordinates();
 	/** Returns true if button with given jump action exits */

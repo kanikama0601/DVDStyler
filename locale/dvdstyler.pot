@@ -3743,3 +3743,15 @@ msgstr ""
 #: design/make_buttons.py
 msgid "Up"
 msgstr ""
+
+msgid "Slideshows and movies"
+msgstr ""
+
+msgid "Slideshows"
+msgstr ""
+
+msgid "Movies"
+msgstr ""
+
+msgid "This template can't be used with separate menus for slideshows and movies."
+msgstr ""

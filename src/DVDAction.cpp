@@ -3,6 +3,7 @@
 
 #include "DVDAction.h"
 #include "DVD.h"
+#include "Menu.h"
 #include "Config.h"
 #include <wxSVGXML/svgxmlhelpr.h>
 #include <wx/sstream.h>
@@ -281,6 +282,12 @@ bool DVDAction::IsValid(DVD* dvd, int tsi, int pgci, bool menu, wxString buttonI
 		} else {
 			if (!skipInvalidTarget)
 				res = validateJumpTarget(msgPrefix, dvd, m_tsi != -2 ? m_tsi : tsi, m_pgci, m_menu, m_chapter, m_entry);
+			// leave out buttons to the menu for slideshows or movies if it is empty, this isn't an error
+			if (res && !showMessage && menu && m_menu && m_pgci >= 0 && (m_tsi == -1 || (m_tsi == -2 && tsi == -1))) {
+				Menu* target = dvd->GetMenu(-1, m_pgci);
+				if (target && target->GetTitleKind() != tkALL && !dvd->HasTitleOfKind(target->GetTitleKind()))
+					res = false;
+			}
 		}
 	}
 	wxLog::EnableLogging(log);
