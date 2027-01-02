@@ -9,8 +9,7 @@ On the **Actions** tab, choose **Build Windows and macOS** and press **Run workf
 When all builds and their tests have passed, they are published under **Releases**:
 
 - `DVDStyler-<version>-win64.zip`: portable Windows zip
-- `DVDStyler-<version>-macos-x86_64.dmg`: for Intel Macs
-- `DVDStyler-<version>-macos-arm64.dmg`: for Apple Silicon Macs
+- `DVDStyler-<version>-macos-x86_64.dmg`: for Intel Macs, and for Apple Silicon Macs with Rosetta 2
 
 The version goes up by itself with each release: 3.4, 3.4.1, 3.4.2 and so on.
 To start another series, such as 3.4, change the version in `configure.ac`.

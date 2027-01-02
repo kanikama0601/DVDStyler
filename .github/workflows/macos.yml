@@ -1,5 +1,5 @@
-# macOS build: a self-contained DVDStyler.app in a .dmg, for Intel and for
-# Apple Silicon Macs.
+# macOS build: a self-contained DVDStyler.app in a .dmg, for Intel Macs. There
+# is no build for Apple Silicon, which runs this one through Rosetta 2.
 # Runs from "Run workflow", and is called by windows-macos.yml.
 # Uploads DVDStyler-<version>-macos-<arch>.dmg as artifacts after a test that
 # authors a DVD and an ISO image with the app from the finished .dmg.
@@ -28,8 +28,6 @@ jobs:
         include:
           - arch: x86_64
             runner: macos-15-intel
-          - arch: arm64
-            runner: macos-15
     steps:
       - uses: actions/checkout@v4
 
