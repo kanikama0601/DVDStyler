@@ -761,8 +761,7 @@ bool Menu::UpdateButtonImageFor(int actionTsi, int actionPgci, DVD* dvd) {
 			if (pgc != NULL) {
 				if (isUpdateButton) {
 					uri = pgc->GetVideoFrameUri(action.GetChapter());
-					if (uri.Find(wxT('#')) >= 0) {
-						uri.AfterLast(wxT('#')).ToLong(&pos);
+					if (uri.Find(wxT('#')) >= 0 && uri.AfterLast(wxT('#')).ToLong(&pos)) {
 						uri = uri.BeforeLast(wxT('#'));
 					}
 				} else {
@@ -782,7 +781,7 @@ bool Menu::UpdateButtonImageFor(int actionTsi, int actionPgci, DVD* dvd) {
 		// change button text (e.g. <title>) to filename
 		bool isUpdateButtonText = isUpdateButtonAction && !action.IsPlayAll() && obj->GetInitParam() != NULL
 				&& obj->GetInitParam()->type == "text";
-		if (isUpdateButtonText && pgc && pgc->GetVobs().size() > 0) {
+		if (isUpdateButtonText && pgc && pgc->GetVobs().size() > 0 && !pgc->GetVobs()[0]->GetSlideshow()) {
 			bool centered = obj->GetParam(obj->GetInitParameter(), wxT("text-anchor")) == wxT("middle");
 			int width = obj->GetWidth();
 			obj->SetParam(obj->GetInitParameter(), wxFileName(pgc->GetVobs()[0]->GetFilename()).GetName());

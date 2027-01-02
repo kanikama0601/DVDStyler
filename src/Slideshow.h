@@ -61,6 +61,15 @@ public:
 	/** Returns total duration of slideshow (sec) */
 	int GetResultDuration();
 	
+	/** Count of slides in one chapter */
+	static const unsigned int SLIDES_PER_CHAPTER = 5;
+	/** Returns count of chapters */
+	unsigned int GetChapterCount() const;
+	/** Returns first slide of the chapter or NULL if there is no such chapter */
+	Slide* GetChapterSlide(unsigned int chapter) const;
+	/** Returns start time of the chapter (ms) */
+	long GetChapterTime(unsigned int chapter);
+	
 	wxSvgXmlNode* GetXML(DVDFileType type, wxSvgXmlNode* node = nullptr);
 	bool PutXML(wxSvgXmlNode* node);
 	

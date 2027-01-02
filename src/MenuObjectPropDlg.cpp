@@ -844,8 +844,10 @@ void MenuObjectPropDlg::OnImageRadio(wxCommandEvent& evt){
 }
 
 void MenuObjectPropDlg::OnVideoFrame(wxCommandEvent& evt) {
+	// there is no video frame to select in a slideshow
+	bool isSlide = wxImage::FindHandler(GetVideoFilename(false).AfterLast(wxT('.')).Lower(), wxBITMAP_TYPE_ANY) != NULL;
 	if (m_customVideoFile.length() == 0
-			&& (m_videoChoice->GetSelection() == 0 || GetVideoFilename(false).length() == 0)) {
+			&& (m_videoChoice->GetSelection() == 0 || GetVideoFilename(false).length() == 0 || isSlide)) {
 		// select video file
 		wxString videoExt = wxThumbnails::GetVideoExtWildcard();
 		wxFileDialog fileDlg(propWindow, _("Choose a file"), "", "",
