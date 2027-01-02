@@ -687,6 +687,144 @@ void DVD::Deserialize(const wxString& data) {
 	PutXML(xml, NULL);
 }
 
+/** Returns true if the title consists of one slideshow with the default chapters */
+static bool IsSlideshowTitle(Pgc* pgc) {
+	return pgc->GetVobs().size() == 1 && pgc->GetVobs()[0]->GetSlideshow()
+			&& pgc->GetVobs()[0]->GetCells().size() == 0;
+}
+
+/** Returns true if the slideshow title can be put together with other ones */
+static bool IsSlideshowMergeable(Pgc* pgc) {
+	static wxRegEx reLocal(wxT("jump (cell|program|pgc|chapter)|goto|break"));
+	return IsSlideshowTitle(pgc) && pgc->GetPreCommands().length() == 0 && !reLocal.Matches(pgc->GetPostCommands());
+}
+
+/** Returns the children with the given name */
+static vector<wxSvgXmlNode*> GetChildNodes(wxSvgXmlNode* node, const wxString& name) {
+	vector<wxSvgXmlNode*> result;
+	for (wxSvgXmlNode* child = node->GetChildren(); child != NULL; child = child->GetNext())
+		if (child->GetName() == name)
+			result.push_back(child);
+	return result;
+}
+
+/** Removes chapter numbers from the jumps to slideshows: only their first chapter is left */
+static void RemoveSlideshowChapters(wxSvgXmlNode* node, DVD* dvd, int tsi) {
+	if (node->GetType() == wxSVGXML_TEXT_NODE) {
+		static wxRegEx reJump(wxT("(titleset ([0-9]+) )?title ([0-9]+)( chapter [0-9]+)"));
+		wxString src = node->GetContent();
+		wxString dst;
+		while (reJump.Matches(src)) {
+			long titleset = 0;
+			long title = 0;
+			reJump.GetMatch(src, 2).ToLong(&titleset);
+			reJump.GetMatch(src, 3).ToLong(&title);
+			int targetTsi = titleset > 0 ? titleset - 1 : tsi;
+			int pgci = title - 1;
+			if (targetTsi == -1) { // the titles are numbered throughout the disc in VMGM menus
+				targetTsi = 0;
+				while (targetTsi < (int) dvd->GetTitlesets().size()
+						&& pgci >= (int) dvd->GetTitlesets()[targetTsi]->GetTitles().size())
+					pgci -= dvd->GetTitlesets()[targetTsi++]->GetTitles().size();
+			}
+			size_t start, len, chStart, chLen;
+			reJump.GetMatch(&start, &len, 0);
+			reJump.GetMatch(&chStart, &chLen, 4);
+			bool slideshow = targetTsi < (int) dvd->GetTitlesets().size() && pgci >= 0
+					&& pgci < (int) dvd->GetTitlesets()[targetTsi]->GetTitles().size()
+					&& IsSlideshowTitle(dvd->GetTitlesets()[targetTsi]->GetTitles()[pgci]);
+			dst += src.Mid(0, slideshow ? chStart : start + len);
+			src = src.Mid(start + len);
+		}
+		if (dst.length())
+			node->SetContent(dst + src);
+	}
+	for (wxSvgXmlNode* child = node->GetChildren(); child != NULL; child = child->GetNext())
+		RemoveSlideshowChapters(child, dvd, tsi);
+}
+
+/**
+ * Makes one chapter of every slideshow, so that the skip buttons of a player don't stop at the photos.
+ * Players skip only within a title. Therefore successive slideshows are put together in the first title.
+ * The other titles remain, with an empty video, and only jump to the chapter with their slideshow.
+ * In this way the numbers of titles don't change.
+ */
+static void MergeSlideshows(wxSvgXmlNode* titlesNode, DVD* dvd, Titles& titles) {
+	// The commands of a title are limited to 128. They include the post commands of all its slideshows.
+	const unsigned int MAX_SLIDESHOWS = 16;
+	vector<wxSvgXmlNode*> pgcNodes = GetChildNodes(titlesNode, wxT("pgc"));
+	for (unsigned int first = 0; first < pgcNodes.size(); first++) {
+		if (!IsSlideshowTitle(titles[first]))
+			continue;
+		unsigned int count = 1;
+		if (IsSlideshowMergeable(titles[first]))
+			while (count < MAX_SLIDESHOWS && first + count < pgcNodes.size()
+					&& IsSlideshowMergeable(titles[first + count]))
+				count++;
+		
+		wxSvgXmlNode* firstNode = pgcNodes[first];
+		wxSvgXmlNode* firstPost = NULL;
+		wxArrayString postCommands;
+		bool samePost = true;
+		vector<wxSvgXmlNode*> vobNodes;
+		for (unsigned int i = 0; i < count; i++) {
+			wxSvgXmlNode* pgcNode = pgcNodes[first + i];
+			wxSvgXmlNode* vobNode = GetChildNodes(pgcNode, wxT("vob"))[0];
+			vobNode->DeleteProperty(wxT("chapters"));
+			vobNodes.push_back(vobNode);
+			vector<wxSvgXmlNode*> postNodes = GetChildNodes(pgcNode, wxT("post"));
+			postCommands.Add(postNodes.size() ? postNodes[0]->GetChildren()->GetContent() : wxString(wxT("exit;")));
+			samePost = samePost && postCommands[i] == postCommands[0];
+			if (i == 0) {
+				firstPost = postNodes.size() ? postNodes[0] : NULL;
+				continue;
+			}
+			// move the slideshow and let the title jump to it
+			pgcNode->RemoveChild(vobNode);
+			if (postNodes.size()) {
+				pgcNode->RemoveChild(postNodes[0]);
+				delete postNodes[0];
+			}
+			Vob* emptyVob = Vob::CreateEmptyVob(dvd->GetVideoFormat(), dvd->GetAudioFormat());
+			wxSvgXmlNode* emptyVobNode = emptyVob->GetXML(DVDAUTHOR_XML, dvd, -1);
+			delete emptyVob;
+			wxSvgXmlNode* cellNode = new wxSvgXmlNode(wxSVGXML_ELEMENT_NODE, wxT("cell"));
+			cellNode->AddProperty(wxT("start"), wxT("0"));
+			cellNode->AddProperty(wxT("end"), wxT("0.5"));
+			cellNode->AddProperty(wxT("chapter"), wxT("1"));
+			emptyVobNode->AddChild(cellNode);
+			pgcNode->AddChild(emptyVobNode);
+			// some players skip the pre commands if the user selects the title, so jump after the video too
+			wxString jump = wxString::Format(wxT("jump title %u chapter %u;"), first + 1, i + 1);
+			XmlWriteValue(pgcNode, wxT("pre"), jump);
+			XmlWriteValue(pgcNode, wxT("post"), jump);
+		}
+		if (count > 1) {
+			// after each slideshow run the post commands of its title
+			if (firstPost) {
+				firstNode->RemoveChild(firstPost);
+				delete firstPost;
+			}
+			wxString post = samePost ? postCommands[0] : wxString();
+			for (unsigned int i = 0; i < count; i++) {
+				wxSvgXmlNode* cellNode = new wxSvgXmlNode(wxSVGXML_ELEMENT_NODE, wxT("cell"));
+				cellNode->AddProperty(wxT("start"), wxT("0"));
+				cellNode->AddProperty(wxT("end"), wxT("-1"));
+				cellNode->AddProperty(wxT("chapter"), wxT("1"));
+				if (i < count - 1)
+					cellNode->AddChild(new wxSvgXmlNode(wxSVGXML_TEXT_NODE, wxEmptyString, wxT("jump pgc tail;")));
+				vobNodes[i]->AddChild(cellNode);
+				if (i > 0)
+					firstNode->AddChild(vobNodes[i]);
+				if (!samePost) // s7 is the number of the current chapter
+					post += wxString::Format(wxT("if (s7 == %u) {"), i + 1) + postCommands[i] + wxT("}");
+			}
+			XmlWriteValue(firstNode, wxT("post"), post);
+		}
+		first += count - 1;
+	}
+}
+
 bool DVD::SaveDVDAuthor(wxString fname) {
 	// set entry root
 	for (unsigned int i = 0; i < m_titlesets.GetCount(); i++) {
@@ -705,11 +843,21 @@ bool DVD::SaveDVDAuthor(wxString fname) {
 	wxSvgXmlDocument xml;
 	wxSvgXmlNode* root = new wxSvgXmlNode(wxSVGXML_ELEMENT_NODE, wxT("dvdauthor"));
 	root->AddProperty(wxT("jumppad"), m_jumppad ? wxT("1") : wxT("0"));
-	root->AddChild(GetVmgm().GetXML(DVDAUTHOR_XML, this)); // vmgm
+	bool skipWholeSlideshow = s_config.GetSkipWholeSlideshow();
+	wxSvgXmlNode* vmgmNode = GetVmgm().GetXML(DVDAUTHOR_XML, this); // vmgm
+	if (skipWholeSlideshow)
+		RemoveSlideshowChapters(vmgmNode, this, -1);
+	root->AddChild(vmgmNode);
 	for (unsigned int i = 0; i < m_titlesets.GetCount(); i++) {
 		int nextTitleset = i < m_titlesets.GetCount() - 1 && !m_titlesets[i + 1]->IsEmpty() ? i + 2 : -1;
-		if (!m_titlesets[i]->IsEmpty())
-			root->AddChild(m_titlesets[i]->GetXML(DVDAUTHOR_XML, this, nextTitleset)); // titleset
+		if (!m_titlesets[i]->IsEmpty()) {
+			wxSvgXmlNode* titlesetNode = m_titlesets[i]->GetXML(DVDAUTHOR_XML, this, nextTitleset); // titleset
+			if (skipWholeSlideshow) {
+				RemoveSlideshowChapters(titlesetNode, this, i);
+				MergeSlideshows(GetChildNodes(titlesetNode, wxT("titles"))[0], this, m_titlesets[i]->GetTitles());
+			}
+			root->AddChild(titlesetNode);
+		}
 	}
 	xml.SetRoot(root);
 	return xml.Save(fname);

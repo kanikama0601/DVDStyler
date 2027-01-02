@@ -170,6 +170,9 @@ void SettingsDlg::CreatePropPanel(wxSizer* sizer) {
 	AddChoiceProp(interfaceGrid, _("Default slide transition:"), labels[sel], labels, 0, false);
 	if (GetLastControl()->GetBestSize().GetWidth() < defButtonChoice->GetBestSize().GetWidth())
 		GetLastControl()->SetMinSize(defButtonChoice->GetBestSize());
+	AddText(interfaceGrid, wxEmptyString);
+	AddCheckProp(interfaceGrid, _("Skip buttons of the player jump to the next/previous slideshow"),
+			s_config.GetSkipWholeSlideshow(def));
 
 	// File Browser start directory
 	wxString fbDir = s_config.GetFileBrowserDir();
@@ -355,6 +358,7 @@ bool SettingsDlg::SetValues() {
 	s_config.SetDefSlideDuration(GetInt(i++));
 	s_config.SetDefTransitionDuration(GetDouble(i++));
 	s_config.SetDefTransition(m_transitions[GetInt(i++)]);
+	s_config.SetSkipWholeSlideshow(GetBool(i++));
 	
 	i++;
 	s_config.SetFileBrowserDir(GetString(i++));

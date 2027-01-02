@@ -2390,6 +2390,10 @@ msgstr "スライドショーの切替効果の再生時間:"
 msgid "Default slide transition:"
 msgstr "既定のスライドショーの切替効果:"
 
+#: src/SettingsDlg.cpp:176
+msgid "Skip buttons of the player jump to the next/previous slideshow"
+msgstr "プレーヤーのスキップボタンで前後のスライドショーへ移動する"
+
 #: src/SettingsDlg.cpp:181
 msgid "Last directory"
 msgstr "最後に使ったディレクトリ"
